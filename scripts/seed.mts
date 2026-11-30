@@ -19,6 +19,12 @@ if (!existing) {
     role: "teacher", username, fullName: "المعلم", passwordHash: await hashPassword(password), mustChangePassword: false,
   });
   console.log(`Teacher account created: ${username} / ${password}`);
+} else if (process.env.TEACHER_PASSWORD) {
+  // The teacher password lives in Netlify: every deploy re-applies it and clears any login lockout.
+  await db.update(schema.users).set({
+    passwordHash: await hashPassword(process.env.TEACHER_PASSWORD), failedLogins: 0, lockedUntil: null, mustChangePassword: false,
+  }).where(eq(schema.users.id, existing.id));
+  console.log(`Teacher account ${username} password set from TEACHER_PASSWORD`);
 } else {
   console.log(`Teacher account ${username} already exists`);
 }

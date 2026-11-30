@@ -22,7 +22,7 @@ export default async function StudentLayout({ children }: { children: React.Reac
   const unread = await unreadCount(user.id);
   return (
     <div className="min-h-dvh pb-20 md:pb-0">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-20 [@media(max-height:500px)]:static border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-800 text-white md:h-14 md:w-14 md:rounded-2xl"><LogoMark className="h-6 w-6 md:h-9 md:w-9" /></div>
           <div className="min-w-0 flex-1">
