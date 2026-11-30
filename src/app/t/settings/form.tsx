@@ -16,7 +16,7 @@ export default function SettingsForm({ s }: { s: Settings }) {
     </div>
   );
   return (
-    <form action={action} className="card max-w-lg space-y-4">
+    <form action={action} className="card grid gap-4 md:grid-cols-2">
       {field("platformName", t("اسم المنصة"))}
       {field("teacherName", t("اسم المعلم"))}
       {field("whatsapp", t("رقم واتساب للتواصل"), t("يظهر للطالب الموقوف ليتواصل معك. مثال: 01012345678"), "tel", "ltr")}
@@ -24,8 +24,8 @@ export default function SettingsForm({ s }: { s: Settings }) {
       {field("graceDays", t("مدة السماح بالأيام"), t("بعد انتهاء الاشتراك. اجعلها 0 للإيقاف الفوري."), "number")}
       {field("reminderDays", t("التذكير قبل الانتهاء بـ (أيام)"), t("يظهر شريط تنبيه للطالب"), "number")}
       {field("maxDevices", t("عدد الأجهزة المسموح لكل طالب"), t("يُسجَّل جهاز الطالب عند أول دخول، ويُمنع الدخول من غيره حتى تزيله من صفحة الطالب (من 1 إلى 5)"), "number")}
-      {state?.ok && <p className="text-sm text-emerald-700">{state.ok}</p>}
-      <SubmitButton>{t("حفظ الإعدادات")}</SubmitButton>
+      {state?.ok && <p className="text-sm text-emerald-700 md:col-span-2">{state.ok}</p>}
+      <div className="md:col-span-2"><SubmitButton>{t("حفظ الإعدادات")}</SubmitButton></div>
     </form>
   );
 }

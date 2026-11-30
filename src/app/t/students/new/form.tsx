@@ -14,7 +14,7 @@ export default function NewStudentForm({ fee, loginUrl, groups, grades }: { fee:
 
   if (state?.username && state.password) {
     return (
-      <div className="card max-w-lg space-y-4">
+      <div className="card space-y-4">
         <p className="font-semibold">{t("تمت إضافة")} {state.name} ✓</p>
         <Credentials name={state.name} username={state.username} password={state.password} loginUrl={loginUrl} />
         <div className="flex gap-2">
@@ -26,10 +26,14 @@ export default function NewStudentForm({ fee, loginUrl, groups, grades }: { fee:
   }
 
   return (
-    <form action={action} className="card max-w-lg space-y-4">
+    <form action={action} className="card grid gap-4 md:grid-cols-2">
       <div>
         <label className="label">{t("اسم الطالب *")}</label>
         <input name="fullName" className="input" required />
+      </div>
+      <div>
+        <label className="label">{t("رقم ولي الأمر")}</label>
+        <input name="parentPhone" className="input" dir="ltr" inputMode="tel" />
       </div>
       <div>
         <GradeGroupFields grades={grades} groups={groups}
@@ -37,15 +41,11 @@ export default function NewStudentForm({ fee, loginUrl, groups, grades }: { fee:
         <p className="muted mt-1">{t("تضيف المجموعات الجديدة من صفحة «الصفوف والمجموعات».")}</p>
       </div>
       <div>
-        <label className="label">{t("رقم ولي الأمر")}</label>
-        <input name="parentPhone" className="input" dir="ltr" inputMode="tel" />
-      </div>
-      <div>
         <label className="label">{t("اسم المستخدم (اختياري)")}</label>
         <input name="username" className="input" dir="ltr" placeholder={t("يُولَّد تلقائيًا مثل s1001")} autoCapitalize="none" />
         <p className="muted mt-1">{t("حروف إنجليزية وأرقام فقط. كلمة المرور المؤقتة تُولَّد تلقائيًا.")}</p>
       </div>
-      <fieldset className="rounded-xl border border-slate-200 p-3">
+      <fieldset className="rounded-xl border border-slate-200 p-3 md:col-span-2">
         <legend className="px-1 text-sm font-semibold">{t("الدفع الأول (اختياري)")}</legend>
         <div className="grid grid-cols-3 gap-2">
           <div>
@@ -63,8 +63,8 @@ export default function NewStudentForm({ fee, loginUrl, groups, grades }: { fee:
         </div>
         <p className="muted mt-2">{t("اجعل الأشهر 0 إذا لم يدفع بعد (سيكون الحساب موقوفًا حتى تسجّل الدفع).")}</p>
       </fieldset>
-      {state?.error && <p className="text-sm text-rose-700">{state.error}</p>}
-      <SubmitButton>{t("إضافة وتوليد بيانات الدخول")}</SubmitButton>
+      {state?.error && <p className="text-sm text-rose-700 md:col-span-2">{state.error}</p>}
+      <div className="md:col-span-2"><SubmitButton>{t("إضافة وتوليد بيانات الدخول")}</SubmitButton></div>
     </form>
   );
 }
