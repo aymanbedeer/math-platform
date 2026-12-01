@@ -1,6 +1,7 @@
 "use client";
 import { useActionState, useRef, useState } from "react";
-import { addLink, addVideo, uploadPdf, type MsgState } from "@/app/actions/teacher";
+import { useRouter } from "next/navigation";
+import { addLink, addVideo, finishPdfUpload, startPdfUpload, uploadPdf, type MsgState } from "@/app/actions/teacher";
 import { SubmitButton } from "@/components/client";
 import { useI18n } from "@/i18n/client";
 
@@ -44,13 +45,56 @@ export function AddLink({ lessonId, position }: { lessonId: number; position: nu
 
 export function PdfDrop({ lessonId, position }: { lessonId: number; position: number }) {
   const { t } = useI18n();
-  const [s, action] = useActionState(uploadPdf.bind(null, lessonId), undefined);
+  const router = useRouter();
+  const [s, setS] = useState<MsgState>(undefined);
+  const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const [names, setNames] = useState<string[]>([]);
   const [over, setOver] = useState(false);
 
+  // Files go straight from the browser to storage (the server only signs the
+  // upload and checks the result), so large PDFs are not limited by the host.
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const files = Array.from(input.current?.files ?? []).filter((f) => f.size > 0);
+    const allowDownload = (form.elements.namedItem("allowDownload") as HTMLInputElement).checked;
+    setBusy(true);
+    setS(undefined);
+    try {
+      const start = await startPdfUpload(lessonId, files.map((f) => ({ name: f.name, size: f.size })));
+      let result: MsgState;
+      if (start.error) {
+        result = { error: start.error };
+      } else if (!start.direct) {
+        result = await uploadPdf(lessonId, undefined, new FormData(form));
+      } else {
+        const items = start.items!;
+        for (let i = 0; i < items.length; i++) {
+          const r = await fetch(items[i].url, {
+            method: "PUT",
+            headers: { "Content-Type": "application/pdf", "x-upsert": "true" },
+            body: files[i],
+          });
+          if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 200)}`);
+        }
+        result = await finishPdfUpload(lessonId, items.map(({ name, key }) => ({ name, key })), allowDownload, position);
+      }
+      setS(result);
+      if (result?.ok) {
+        form.reset();
+        setNames([]);
+        router.refresh();
+      }
+    } catch (err) {
+      setS({ error: t("تعذّر رفع الملف: {reason}", { reason: err instanceof Error ? err.message : String(err) }) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
-    <form action={action} className="card space-y-2">
+    <form onSubmit={onSubmit} className="card space-y-2">
       <h3 className="font-bold">{t("رفع PDF")}</h3>
       <p className="muted">{t("ملفات PowerPoint: احفظها كـ PDF أولًا (ملف ← حفظ باسم ← PDF).")}</p>
       <label
@@ -77,7 +121,7 @@ export function PdfDrop({ lessonId, position }: { lessonId: number; position: nu
       </label>
       <input type="hidden" name="position" value={position} />
       <Msg s={s} />
-      <SubmitButton>{t("رفع")}</SubmitButton>
+      <button type="submit" className="btn-primary" disabled={busy}>{busy ? t("جارٍ...") : t("رفع")}</button>
     </form>
   );
 }

@@ -9,7 +9,7 @@ import { hashPassword, tempPassword } from "@/lib/crypto";
 import { addDays, today } from "@/lib/dates";
 import { paymentPeriod } from "@/lib/subscription";
 import { youtubeId } from "@/lib/youtube";
-import { deleteFile, newKey, putFile } from "@/lib/storage";
+import { deleteFile, fileHead, newKey, putFile, signedUploadUrl, usesDirectUpload } from "@/lib/storage";
 import { getI18n } from "@/i18n/server";
 import { checkRows } from "@/lib/student-import";
 import { sanitizeRows, type ImportRow } from "@/lib/import-columns";
@@ -314,24 +314,90 @@ export async function uploadPdf(lessonId: number, _: MsgState, f: FormData): Pro
   if (!files.length) return { error: t("اختر ملفًا") };
   const allowDownload = f.get("allowDownload") === "on";
   let added = 0;
+  try {
+    for (const file of files) {
+      const name = file.name.toLowerCase();
+      if (name.endsWith(".ppt") || name.endsWith(".pptx")) {
+        return { error: t("«{name}» ملف PowerPoint. احفظه أولًا كـ PDF من PowerPoint (ملف ← حفظ باسم ← PDF) ثم ارفعه.", { name: file.name }) };
+      }
+      const buf = await file.arrayBuffer();
+      const head = new TextDecoder().decode(buf.slice(0, 5));
+      if (head !== "%PDF-") return { error: t("«{name}» ليس ملف PDF", { name: file.name }) };
+      if (file.size > MAX_PDF) return { error: t("«{name}» أكبر من 20 ميجابايت", { name: file.name }) };
+      const key = newKey("pdf");
+      await putFile(key, buf, "application/pdf");
+      await db.insert(schema.lessonFiles).values({
+        lessonId, kind: "pdf", title: file.name.replace(/\.pdf$/i, ""), storageKey: key, allowDownload, position: int(f, "position") + added,
+      });
+      added++;
+    }
+  } catch (e) {
+    console.error("uploadPdf", e);
+    return { error: t("تعذّر رفع الملف: {reason}", { reason: e instanceof Error ? e.message : String(e) }) };
+  } finally {
+    if (added) revalidatePath(`/t/lessons/${lessonId}`);
+  }
+  if (added) await notifyLesson(lessonId, "file", added === 1 ? files[0].name.replace(/\.pdf$/i, "") : t("{n} ملفات", { n: added }));
+  return { ok: t("تم رفع {n} ملف", { n: added }) };
+}
+
+// Step 1 of a direct upload: check names and sizes, and hand back one signed
+// upload URL per file. The browser then sends each file straight to storage.
+export async function startPdfUpload(
+  lessonId: number, files: { name: string; size: number }[],
+): Promise<{ error?: string; direct?: boolean; items?: { name: string; key: string; url: string }[] }> {
+  const { t } = await getI18n();
+  await requireTeacher();
+  if (!files.length) return { error: t("اختر ملفًا") };
   for (const file of files) {
     const name = file.name.toLowerCase();
     if (name.endsWith(".ppt") || name.endsWith(".pptx")) {
       return { error: t("«{name}» ملف PowerPoint. احفظه أولًا كـ PDF من PowerPoint (ملف ← حفظ باسم ← PDF) ثم ارفعه.", { name: file.name }) };
     }
-    const buf = await file.arrayBuffer();
-    const head = new TextDecoder().decode(buf.slice(0, 5));
-    if (head !== "%PDF-") return { error: t("«{name}» ليس ملف PDF", { name: file.name }) };
     if (file.size > MAX_PDF) return { error: t("«{name}» أكبر من 20 ميجابايت", { name: file.name }) };
-    const key = newKey("pdf");
-    await putFile(key, buf, "application/pdf");
+  }
+  if (!usesDirectUpload()) return { direct: false };
+  try {
+    const items = [];
+    for (const file of files) {
+      const key = newKey("pdf");
+      items.push({ name: file.name.slice(0, 200), key, url: await signedUploadUrl(key) });
+    }
+    return { direct: true, items };
+  } catch (e) {
+    console.error("startPdfUpload", e);
+    return { error: t("تعذّر رفع الملف: {reason}", { reason: e instanceof Error ? e.message : String(e) }) };
+  }
+}
+
+// Step 2: after the browser uploaded the files, check each one really is a PDF
+// within the size limit, then add it to the lesson.
+export async function finishPdfUpload(
+  lessonId: number, items: { name: string; key: string }[], allowDownload: boolean, position: number,
+): Promise<MsgState> {
+  const { t } = await getI18n();
+  await requireTeacher();
+  let added = 0;
+  let error: string | undefined;
+  for (const item of items) {
+    if (!/^\d{4}-\d{2}\/[0-9a-f]+\.pdf$/.test(item.key)) continue;
+    const info = await fileHead(item.key);
+    if (!info) { error = t("تعذّر رفع الملف: {reason}", { reason: item.name }); continue; }
+    if (info.head !== "%PDF-" || info.size > MAX_PDF) {
+      await deleteFile(item.key);
+      error = info.head !== "%PDF-" ? t("«{name}» ليس ملف PDF", { name: item.name }) : t("«{name}» أكبر من 20 ميجابايت", { name: item.name });
+      continue;
+    }
     await db.insert(schema.lessonFiles).values({
-      lessonId, kind: "pdf", title: file.name.replace(/\.pdf$/i, ""), storageKey: key, allowDownload, position: int(f, "position") + added,
+      lessonId, kind: "pdf", title: item.name.replace(/\.pdf$/i, ""), storageKey: item.key, allowDownload, position: position + added,
     });
     added++;
   }
-  if (added) await notifyLesson(lessonId, "file", added === 1 ? files[0].name.replace(/\.pdf$/i, "") : t("{n} ملفات", { n: added }));
-  revalidatePath(`/t/lessons/${lessonId}`);
+  if (added) {
+    revalidatePath(`/t/lessons/${lessonId}`);
+    await notifyLesson(lessonId, "file", added === 1 ? items[0].name.replace(/\.pdf$/i, "") : t("{n} ملفات", { n: added }));
+  }
+  if (error) return { error };
   return { ok: t("تم رفع {n} ملف", { n: added }) };
 }
 

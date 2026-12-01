@@ -60,3 +60,37 @@ export async function deleteFile(key: string) {
   const path = await import("node:path");
   await fs.rm(path.join(process.cwd(), "uploads", key), { force: true });
 }
+
+// Direct browser-to-storage upload. Netlify functions reject request bodies over
+// about 6 MB, so large PDFs must not pass through a server action. Returns null
+// for the local driver (development), where the server action path is used.
+export function usesDirectUpload() {
+  return driver === "supabase";
+}
+
+export async function signedUploadUrl(key: string): Promise<string> {
+  const base = process.env.SUPABASE_URL!.replace(/\/$/, "");
+  const bucket = process.env.SUPABASE_BUCKET || "lesson-files";
+  const r = await fetch(`${base}/storage/v1/object/upload/sign/${bucket}/${key}`, {
+    method: "POST",
+    headers: supaHeaders({ "Content-Type": "application/json" }),
+    body: "{}",
+  });
+  if (!r.ok) throw new Error(`Storage ${r.status}: ${(await r.text()).slice(0, 200)}`);
+  const { url } = (await r.json()) as { url: string };
+  return `${base}/storage/v1${url}`;
+}
+
+// First bytes and total size of a stored file, or null if it does not exist.
+export async function fileHead(key: string): Promise<{ head: string; size: number } | null> {
+  if (driver !== "supabase") {
+    const buf = await getFile(key);
+    return buf ? { head: new TextDecoder().decode(buf.slice(0, 5)), size: buf.byteLength } : null;
+  }
+  const r = await fetch(supa(key), { headers: supaHeaders({ Range: "bytes=0-4" }) });
+  if (!r.ok) return null;
+  const head = new TextDecoder().decode((await r.arrayBuffer()).slice(0, 5));
+  const range = r.headers.get("content-range"); // "bytes 0-4/12345"
+  const size = Number(range?.split("/")[1] ?? r.headers.get("content-length") ?? 0);
+  return { head, size };
+}

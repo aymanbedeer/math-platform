@@ -179,7 +179,12 @@ export async function submitTask(taskId: number, _: TaskMsg, f: FormData): Promi
     for (const file of list) {
       const ext = (file.name.split(".").pop() || "bin").toLowerCase();
       const key = `answers/${newKey(ext)}`;
-      await putFile(key, await file.arrayBuffer(), file.type || "application/octet-stream");
+      try {
+        await putFile(key, await file.arrayBuffer(), file.type || "application/octet-stream");
+      } catch (e) {
+        console.error("submitTask upload", e);
+        return { error: t("تعذّر رفع الملف: {reason}", { reason: file.name }) };
+      }
       out.push({ key, name: file.name.slice(0, 200), mime: file.type || "application/octet-stream", size: file.size });
     }
     stored.set(qid, out);

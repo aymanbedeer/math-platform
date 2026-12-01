@@ -236,6 +236,7 @@ export const EN: Record<string, string> = {
   "«{name}» ليس ملف PDF": "“{name}” is not a PDF file",
   "«{name}» أكبر من 20 ميجابايت": "“{name}” is larger than 20 MB",
   "تم رفع {n} ملف": "{n} file(s) uploaded",
+  "تعذّر رفع الملف: {reason}": "Could not upload the file: {reason}",
 
   // Announcements
   "مثال: حصة مراجعة يوم الخميس الساعة 7 مساءً": "Example: Review session on Thursday at 7 PM",
