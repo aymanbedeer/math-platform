@@ -13,8 +13,7 @@ import { unreadCount } from "@/lib/notify";
 
 export default async function TeacherLayout({ children }: { children: React.ReactNode }) {
   const { t } = await getI18n();
-  const me = await requireTeacher();
-  const s = await getSettings();
+  const [me, s] = await Promise.all([requireTeacher(), getSettings()]);
   const nav = [
   ["/t", t("الملخص")],
   ["/t/students", t("الطلاب")],
@@ -25,9 +24,11 @@ export default async function TeacherLayout({ children }: { children: React.Reac
   ["/t/reports", t("التقارير")],
   ["/t/settings", t("الإعدادات")],
   ];
-  const reqs = await db.$count(schema.passwordRequests, eq(schema.passwordRequests.handled, false));
-  const unread = await unreadCount(me.id);
-  const toMark = await db.$count(schema.taskSubmissions, eq(schema.taskSubmissions.graded, false));
+  const [reqs, unread, toMark] = await Promise.all([
+    db.$count(schema.passwordRequests, eq(schema.passwordRequests.handled, false)),
+    unreadCount(me.id),
+    db.$count(schema.taskSubmissions, eq(schema.taskSubmissions.graded, false)),
+  ]);
   return (
     <div className="min-h-dvh">
       <header className="sticky top-0 z-20 [@media(max-height:500px)]:static border-b border-slate-200 bg-white/95 backdrop-blur">

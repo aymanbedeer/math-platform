@@ -11,15 +11,18 @@ function visibleUnits(grade: number) {
 
 /** Units and lessons the student may see. When locked, only free lessons. */
 export async function studentCatalog(st: Student, canViewPaid: boolean) {
-  const units = await db.select().from(schema.units).where(visibleUnits(st.grade ?? 0))
-    .orderBy(asc(schema.units.position), asc(schema.units.id));
-  if (!units.length) return { units: [], lessons: [], done: new Set<number>() };
   const statuses: ("published" | "free")[] = canViewPaid ? ["published", "free"] : ["free"];
-  const lessons = await db.select().from(schema.lessons)
-    .where(and(inArray(schema.lessons.unitId, units.map((u) => u.id)), inArray(schema.lessons.status, statuses)))
-    .orderBy(asc(schema.lessons.position), asc(schema.lessons.id));
-  const done = new Set((await db.select({ id: schema.completions.lessonId }).from(schema.completions)
-    .where(eq(schema.completions.studentId, st.id))).map((r) => r.id));
+  // All in parallel: each query is a round trip to the database.
+  const [units, lessons, doneRows] = await Promise.all([
+    db.select().from(schema.units).where(visibleUnits(st.grade ?? 0))
+      .orderBy(asc(schema.units.position), asc(schema.units.id)),
+    db.select({ l: schema.lessons }).from(schema.lessons).innerJoin(schema.units, eq(schema.units.id, schema.lessons.unitId))
+      .where(and(visibleUnits(st.grade ?? 0), inArray(schema.lessons.status, statuses)))
+      .orderBy(asc(schema.lessons.position), asc(schema.lessons.id))
+      .then((rows) => rows.map((r) => r.l)),
+    db.select({ id: schema.completions.lessonId }).from(schema.completions).where(eq(schema.completions.studentId, st.id)),
+  ]);
+  const done = new Set(doneRows.map((r) => r.id));
   return { units: units.filter((u) => lessons.some((l) => l.unitId === u.id)), lessons, done };
 }
 

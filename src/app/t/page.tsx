@@ -12,18 +12,20 @@ import { getI18n } from "@/i18n/server";
 
 export default async function Summary() {
   const { t, dateTime, money } = await getI18n();
-  const s = await getSettings();
-  const students = await listStudents(s.graceDays);
   const td = today();
+  const [s, [{ total }], requests] = await Promise.all([
+    getSettings(),
+    db.select({ total: sum(schema.payments.amount) }).from(schema.payments)
+      .where(gte(localDate(schema.payments.createdAt), monthStart(td))),
+    db.select().from(schema.passwordRequests).where(eq(schema.passwordRequests.handled, false)),
+  ]);
+  const students = await listStudents(s.graceDays);
   const weekEnd = addDays(td, 7);
   const count = (st: string) => students.filter((x) => x.status === st).length;
-  const [{ total }] = await db.select({ total: sum(schema.payments.amount) }).from(schema.payments)
-    .where(gte(localDate(schema.payments.createdAt), monthStart(td)));
   const expiring = students
     .filter((x) => !x.exempt && !x.suspended && x.expiresAt && x.expiresAt >= td && x.expiresAt <= weekEnd)
     .sort((a, b) => a.expiresAt!.localeCompare(b.expiresAt!));
   const grace = students.filter((x) => x.status === "grace");
-  const requests = await db.select().from(schema.passwordRequests).where(eq(schema.passwordRequests.handled, false));
   const byUsername = new Map(students.map((x) => [x.username, x]));
 
   return (

@@ -11,13 +11,10 @@ import BulkBar from "./bulk";
 
 export default async function Students({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const { t, date } = await getI18n();
-  const gradeLabel = await gradeMap();
-  const grades = await getGrades();
   const sp = await searchParams;
-  const s = await getSettings();
   const q = (sp.q || "").trim();
+  const [gradeLabel, grades, s, groups] = await Promise.all([gradeMap(), getGrades(), getSettings(), getGroups()]);
   let rows = await listStudents(s.graceDays);
-  const groups = await getGroups();
   if (q) rows = rows.filter((r) => r.fullName.includes(q) || r.username.includes(q.toLowerCase()) || (r.parentPhone || "").includes(q));
   if (sp.grade) rows = rows.filter((r) => String(r.grade) === sp.grade);
   if (sp.group) rows = rows.filter((r) => (sp.group === "-" ? !r.groupId : String(r.groupId) === sp.group));

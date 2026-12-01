@@ -13,13 +13,13 @@ export default async function StudentLayout({ children }: { children: React.Reac
   const { t } = await getI18n();
   const { user, settings, canViewPaid } = await requireStudent();
   // Tasks still waiting for this student (open or late but allowed)
-  let due = 0;
-  if (canViewPaid) {
+  const dueCount = async () => {
+    if (!canViewPaid) return 0;
     const tasks = await tasksForStudent(user);
     const subs = await submissionsByStudent(user.id, tasks.map((x) => x.id));
-    due = tasks.filter((x) => ["open", "late_open"].includes(taskState(x, subs.get(x.id)))).length;
-  }
-  const unread = await unreadCount(user.id);
+    return tasks.filter((x) => ["open", "late_open"].includes(taskState(x, subs.get(x.id)))).length;
+  };
+  const [due, unread] = await Promise.all([dueCount(), unreadCount(user.id)]);
   return (
     <div className="min-h-dvh pb-20 md:pb-0">
       <header className="sticky top-0 z-20 [@media(max-height:500px)]:static border-b border-slate-200 bg-white/95 backdrop-blur">

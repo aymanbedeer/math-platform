@@ -12,14 +12,16 @@ const kindLabel = { video: "فيديو", pdf: "PDF", link: "رابط" } as const
 
 export default async function LessonEditor({ params }: { params: Promise<{ id: string }> }) {
   const { t } = await getI18n();
-  const gradeLabel = await gradeMap();
   const id = Number((await params).id);
-  const [row] = await db.select({ l: schema.lessons, u: schema.units }).from(schema.lessons)
-    .innerJoin(schema.units, eq(schema.units.id, schema.lessons.unitId)).where(eq(schema.lessons.id, id));
+  const [gradeLabel, [row], files] = await Promise.all([
+    gradeMap(),
+    db.select({ l: schema.lessons, u: schema.units }).from(schema.lessons)
+      .innerJoin(schema.units, eq(schema.units.id, schema.lessons.unitId)).where(eq(schema.lessons.id, id)),
+    db.select().from(schema.lessonFiles).where(eq(schema.lessonFiles.lessonId, id))
+      .orderBy(asc(schema.lessonFiles.position), asc(schema.lessonFiles.id)),
+  ]);
   if (!row) notFound();
   const { l, u } = row;
-  const files = await db.select().from(schema.lessonFiles).where(eq(schema.lessonFiles.lessonId, id))
-    .orderBy(asc(schema.lessonFiles.position), asc(schema.lessonFiles.id));
 
   return (
     <>

@@ -51,13 +51,15 @@ export async function bindDevice(user: schema.User): Promise<boolean> {
   if (user.role !== "student") return true;
   const ua = (await headers()).get("user-agent") || "";
   const hash = (await deviceHash(true))!;
-  const mine = await db.select().from(schema.devices).where(eq(schema.devices.userId, user.id));
+  const [mine, s] = await Promise.all([
+    db.select().from(schema.devices).where(eq(schema.devices.userId, user.id)),
+    getSettings(),
+  ]);
   const known = mine.find((d) => d.keyHash === hash);
   if (known) {
     await db.update(schema.devices).set({ lastSeenAt: new Date() }).where(eq(schema.devices.id, known.id));
     return true;
   }
-  const s = await getSettings();
   if (mine.length >= s.maxDevices) {
     await db.insert(schema.accountEvents).values({ studentId: user.id, kind: "device_blocked", note: deviceName(ua) });
     return false;
@@ -81,22 +83,23 @@ export const getCurrent = cache(async () => {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   const id = await sha256(token);
-  const [row] = await db.select({ session: schema.sessions, user: schema.users })
+  const hash = await deviceHash(false);
+  // One round trip: the session, its user, and whether this browser is a registered device of that user.
+  const [row] = await db.select({ session: schema.sessions, user: schema.users, deviceId: schema.devices.id })
     .from(schema.sessions).innerJoin(schema.users, eq(schema.users.id, schema.sessions.userId))
-    .where(and(eq(schema.sessions.id, id), isNull(schema.sessions.revokedAt)));
+    .leftJoin(schema.devices, and(eq(schema.devices.userId, schema.users.id), eq(schema.devices.keyHash, hash ?? "")))
+    .where(and(eq(schema.sessions.id, id), isNull(schema.sessions.revokedAt)))
+    .limit(1);
   if (!row) return null;
   // A student's session only works on a device that is still registered to them.
-  if (row.user.role === "student") {
-    const hash = await deviceHash(false);
-    const [dev] = hash ? await db.select({ id: schema.devices.id }).from(schema.devices)
-      .where(and(eq(schema.devices.userId, row.user.id), eq(schema.devices.keyHash, hash))) : [];
-    if (!dev) return null;
-  }
+  if (row.user.role === "student" && (!hash || !row.deviceId)) return null;
   // Throttle "last seen" writes to once every 5 minutes
   if (Date.now() - row.session.lastSeenAt.getTime() > 5 * 60 * 1000) {
     const now = new Date();
-    await db.update(schema.sessions).set({ lastSeenAt: now }).where(eq(schema.sessions.id, id));
-    await db.update(schema.users).set({ lastSeenAt: now }).where(eq(schema.users.id, row.user.id));
+    await Promise.all([
+      db.update(schema.sessions).set({ lastSeenAt: now }).where(eq(schema.sessions.id, id)),
+      db.update(schema.users).set({ lastSeenAt: now }).where(eq(schema.users.id, row.user.id)),
+    ]);
   }
   return { user: row.user, sessionId: id };
 });
@@ -119,10 +122,9 @@ export async function requireTeacher() {
 
 /** A logged-in student plus whether their subscription currently allows paid content. */
 export async function requireStudent() {
-  const cur = await getCurrent();
+  const [cur, s] = await Promise.all([getCurrent(), getSettings()]);
   if (!cur) redirect("/login");
   if (cur.user.role !== "student") redirect("/t");
-  const s = await getSettings();
   const status = subscriptionStatus(cur.user, s.graceDays);
   return { user: cur.user, status, settings: s, canViewPaid: status !== "locked" };
 }

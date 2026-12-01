@@ -19,16 +19,17 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
   if (!row) notFound();
   const { l, u } = row;
 
-  await db.insert(schema.lessonViews).values({ studentId: user.id, lessonId: id })
-    .onConflictDoUpdate({
-      target: [schema.lessonViews.studentId, schema.lessonViews.lessonId],
-      set: { lastViewedAt: new Date(), count: sql`${schema.lessonViews.count} + 1` },
-    });
-
-  const files = await db.select().from(schema.lessonFiles).where(eq(schema.lessonFiles.lessonId, id))
-    .orderBy(asc(schema.lessonFiles.position), asc(schema.lessonFiles.id));
-  const [done] = await db.select().from(schema.completions)
-    .where(and(eq(schema.completions.studentId, user.id), eq(schema.completions.lessonId, id)));
+  const [, files, [done]] = await Promise.all([
+    db.insert(schema.lessonViews).values({ studentId: user.id, lessonId: id })
+      .onConflictDoUpdate({
+        target: [schema.lessonViews.studentId, schema.lessonViews.lessonId],
+        set: { lastViewedAt: new Date(), count: sql`${schema.lessonViews.count} + 1` },
+      }),
+    db.select().from(schema.lessonFiles).where(eq(schema.lessonFiles.lessonId, id))
+      .orderBy(asc(schema.lessonFiles.position), asc(schema.lessonFiles.id)),
+    db.select().from(schema.completions)
+      .where(and(eq(schema.completions.studentId, user.id), eq(schema.completions.lessonId, id))),
+  ]);
   const mark = `${user.fullName} · ${user.username}`;
   const tokens = new Map(await Promise.all(
     files.filter((f) => f.kind === "pdf").map(async (f) => [f.id, await signFileToken(f.id, user.id)] as const)));

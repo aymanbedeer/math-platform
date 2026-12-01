@@ -215,10 +215,10 @@ export async function dismissRequest(id: number) {
 // ---------- Content ----------
 
 export async function createUnit(f: FormData) {
-  await requireTeacher();
   const title = str(f, "title");
+  const [, g] = await Promise.all([requireTeacher(), grade(f)]);
   if (!title) return;
-  await db.insert(schema.units).values({ grade: await grade(f), title, position: int(f, "position"), visibleFrom: str(f, "visibleFrom") || null });
+  await db.insert(schema.units).values({ grade: g, title, position: int(f, "position"), visibleFrom: str(f, "visibleFrom") || null });
   revalidatePath("/t/content");
 }
 
@@ -250,6 +250,7 @@ export async function updateLesson(id: number, f: FormData) {
   await requireTeacher();
   const status = (["draft", "published", "free"] as const).find((s) => s === str(f, "status")) ?? "draft";
   const [prev] = await db.select().from(schema.lessons).where(eq(schema.lessons.id, id));
+  if (!prev) return;
   await db.update(schema.lessons).set({
     title: str(f, "title"), description: str(f, "description"), position: int(f, "position"), status,
     publishedAt: status !== "draft" && !prev.publishedAt ? new Date() : prev.publishedAt,

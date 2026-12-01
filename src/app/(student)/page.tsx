@@ -12,23 +12,29 @@ import { submissionsByStudent, taskState, tasksForStudent } from "@/lib/tasks";
 
 export default async function Home() {
   const { t, date } = await getI18n();
-  const gradeLabel = await gradeMap();
-  const cur = await getCurrent();
+  const [gradeLabel, cur] = await Promise.all([gradeMap(), getCurrent()]);
   if (!cur) redirect("/login");
   if (cur.user.role === "teacher") redirect("/t");
   const { user, status, settings: s, canViewPaid } = await requireStudent();
-  const { lessons, units, done } = await studentCatalog(user, canViewPaid);
+  const newsQuery = () => db.select().from(schema.announcements)
+    .where(and(eq(schema.announcements.active, true), or(isNull(schema.announcements.grade), eq(schema.announcements.grade, user.grade ?? 0))))
+    .orderBy(desc(schema.announcements.createdAt)).limit(5);
+  const tasksQuery = async () => {
+    const tasks = await tasksForStudent(user);
+    return { tasks, subs: await submissionsByStudent(user.id, tasks.map((x) => x.id)) };
+  };
+  // All in parallel: each query is a round trip to the database.
+  const [{ lessons, units, done }, news, { tasks: allTasks, subs: taskSubs }] = await Promise.all([
+    studentCatalog(user, canViewPaid),
+    canViewPaid ? newsQuery() : Promise.resolve([]),
+    canViewPaid ? tasksQuery() : Promise.resolve({ tasks: [], subs: new Map() }),
+  ]);
 
   if (!canViewPaid) return <Locked name={user.fullName} whatsapp={s.whatsapp} teacher={s.teacherName} lessons={lessons} />;
 
   const left = daysLeft(user.expiresAt);
   const latest = [...lessons].sort((a, b) => (b.publishedAt?.getTime() ?? 0) - (a.publishedAt?.getTime() ?? 0)).slice(0, 5);
   const unitTitle = new Map(units.map((u) => [u.id, u.title]));
-  const news = await db.select().from(schema.announcements)
-    .where(and(eq(schema.announcements.active, true), or(isNull(schema.announcements.grade), eq(schema.announcements.grade, user.grade ?? 0))))
-    .orderBy(desc(schema.announcements.createdAt)).limit(5);
-  const allTasks = await tasksForStudent(user);
-  const taskSubs = await submissionsByStudent(user.id, allTasks.map((x) => x.id));
   const dueTasks = allTasks.filter((x) => ["open", "late_open"].includes(taskState(x, taskSubs.get(x.id)))).slice(0, 3);
   const pct = lessons.length ? Math.round((lessons.filter((l) => done.has(l.id)).length / lessons.length) * 100) : 0;
 

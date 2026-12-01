@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { asc, eq, inArray } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { lessonStatus } from "@/lib/subscription";
 import { gradeMap, getGrades } from "@/lib/grades";
@@ -10,14 +10,16 @@ import { getI18n } from "@/i18n/server";
 
 export default async function Content({ searchParams }: { searchParams: Promise<{ grade?: string }> }) {
   const { t, date } = await getI18n();
-  const gradeLabel = await gradeMap();
-  const grades = await getGrades();
   const g = Number((await searchParams).grade) || 1;
-  const units = await db.select().from(schema.units).where(eq(schema.units.grade, g)).orderBy(asc(schema.units.position), asc(schema.units.id));
-  const lessons = units.length
-    ? await db.select().from(schema.lessons).where(inArray(schema.lessons.unitId, units.map((u) => u.id)))
-      .orderBy(asc(schema.lessons.position), asc(schema.lessons.id))
-    : [];
+  // All in parallel: each query is a round trip to the database.
+  const [gradeLabel, grades, units, lessons] = await Promise.all([
+    gradeMap(),
+    getGrades(),
+    db.select().from(schema.units).where(eq(schema.units.grade, g)).orderBy(asc(schema.units.position), asc(schema.units.id)),
+    db.select({ l: schema.lessons }).from(schema.lessons).innerJoin(schema.units, eq(schema.units.id, schema.lessons.unitId))
+      .where(eq(schema.units.grade, g)).orderBy(asc(schema.lessons.position), asc(schema.lessons.id))
+      .then((rows) => rows.map((r) => r.l)),
+  ]);
 
   return (
     <>
