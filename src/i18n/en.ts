@@ -230,6 +230,7 @@ export const EN: Record<string, string> = {
   "تمت إضافة الفيديو": "Video added",
   "الرابط يجب أن يبدأ بـ https://": "The link must start with https://",
   "تمت إضافة الرابط": "Link added",
+  "تم حفظ الدرس «{title}»": "Lesson «{title}» saved",
   "اختر ملفًا": "Choose a file",
   "«{name}» ملف PowerPoint. احفظه أولًا كـ PDF من PowerPoint (ملف ← حفظ باسم ← PDF) ثم ارفعه.": "“{name}” is a PowerPoint file. Save it as PDF first (File → Save As → PDF), then upload it.",
   "«{name}» ليس ملف PDF": "“{name}” is not a PDF file",

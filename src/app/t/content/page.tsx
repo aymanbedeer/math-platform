@@ -4,13 +4,15 @@ import { db, schema } from "@/db";
 import { lessonStatus } from "@/lib/subscription";
 import { gradeMap, getGrades } from "@/lib/grades";
 import { SubmitButton } from "@/components/client";
+import { Notice } from "@/components/ui";
 import { createLesson, createUnit, deleteUnit, updateUnit } from "@/app/actions/teacher";
 import { getI18n } from "@/i18n/server";
 
 
-export default async function Content({ searchParams }: { searchParams: Promise<{ grade?: string }> }) {
+export default async function Content({ searchParams }: { searchParams: Promise<{ grade?: string; saved?: string }> }) {
   const { t, date } = await getI18n();
-  const g = Number((await searchParams).grade) || 1;
+  const sp = await searchParams;
+  const g = Number(sp.grade) || 1;
   // All in parallel: each query is a round trip to the database.
   const [gradeLabel, grades, units, lessons] = await Promise.all([
     gradeMap(),
@@ -21,9 +23,12 @@ export default async function Content({ searchParams }: { searchParams: Promise<
       .then((rows) => rows.map((r) => r.l)),
   ]);
 
+  const saved = sp.saved ? lessons.find((l) => l.id === Number(sp.saved)) : undefined;
+
   return (
     <>
       <h1 className="h1">{t("المحتوى")}</h1>
+      {saved && <Notice kind="ok">{t("تم حفظ الدرس «{title}»", { title: saved.title })}</Notice>}
       <div className="flex gap-2">
         {grades.map(({ id: x }) => (
           <Link key={x} href={`/t/content?grade=${x}`} className={x === g ? "btn-primary" : "btn-light"}>{t(gradeLabel[x ?? 0] ?? "—")}</Link>
@@ -33,7 +38,7 @@ export default async function Content({ searchParams }: { searchParams: Promise<
       {units.map((u) => {
         const ls = lessons.filter((l) => l.unitId === u.id);
         return (
-          <section key={u.id} className="card space-y-3">
+          <section key={u.id} id={`unit-${u.id}`} className="card scroll-mt-32 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="badge bg-slate-100 text-slate-600">{u.position}</span>
               <h2 className="flex-1 text-lg font-bold">{u.title}</h2>

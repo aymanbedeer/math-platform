@@ -260,6 +260,9 @@ export async function updateLesson(id: number, f: FormData) {
   if (prev.status === "draft" && status !== "draft") await notifyLesson(id, "lesson");
   revalidatePath(`/t/lessons/${id}`);
   revalidatePath("/t/content");
+  // Back to the content list with a confirmation, ready for the next lesson.
+  const [u] = await db.select({ grade: schema.units.grade }).from(schema.units).where(eq(schema.units.id, prev.unitId));
+  redirect(`/t/content?grade=${u?.grade ?? 1}&saved=${id}#unit-${prev.unitId}`);
 }
 
 /** Tells the lesson's grade about a newly visible lesson, or a file added to a visible one. */
