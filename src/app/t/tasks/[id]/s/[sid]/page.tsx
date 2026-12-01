@@ -29,7 +29,7 @@ export default async function ReviewSubmission({ params }: { params: Promise<{ i
   return (
     <>
       <div className="text-sm text-slate-500">
-        <Link href="/t/tasks" className="underline">{t("المهام والواجبات")}</Link> / <Link href={`/t/tasks/${id}`} className="underline">{row.task.title}</Link>
+        <Link href="/t/content?tab=tasks" className="underline">{t("المهام والواجبات")}</Link> / <Link href={`/t/tasks/${id}`} className="underline">{row.task.title}</Link>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="h1 flex-1">{row.u.fullName}</h1>

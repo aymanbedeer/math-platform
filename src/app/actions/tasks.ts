@@ -93,6 +93,7 @@ export async function saveTask(taskId: number | null, _: TaskMsg, f: FormData): 
   });
   if (values.published && !wasPublished) await announceTask(id!);
   revalidatePath("/t/tasks");
+  revalidatePath("/t/content");
   revalidatePath("/tasks");
   redirect(`/t/tasks/${id}`);
 }
@@ -117,7 +118,8 @@ export async function deleteTask(id: number) {
   await requireTeacher();
   await db.delete(schema.tasks).where(eq(schema.tasks.id, id));
   revalidatePath("/t/tasks");
-  redirect("/t/tasks");
+  revalidatePath("/t/content");
+  redirect("/t/content?tab=tasks");
 }
 
 /** Teacher marks the answers that need it, can override automatic marks, and leaves feedback. */

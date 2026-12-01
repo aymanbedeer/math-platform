@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { lessonStatus } from "@/lib/subscription";
 import { gradeMap, getGrades } from "@/lib/grades";
@@ -7,20 +7,26 @@ import { SubmitButton } from "@/components/client";
 import { Notice } from "@/components/ui";
 import { createLesson, createUnit, deleteUnit, updateUnit } from "@/app/actions/teacher";
 import { getI18n } from "@/i18n/server";
+import { TaskList } from "@/app/t/tasks/list";
 
 
-export default async function Content({ searchParams }: { searchParams: Promise<{ grade?: string; saved?: string }> }) {
+export default async function Content({ searchParams }: { searchParams: Promise<{ grade?: string; saved?: string; tab?: string }> }) {
   const { t, date } = await getI18n();
   const sp = await searchParams;
   const g = Number(sp.grade) || 1;
+  const tab = sp.tab === "tasks" ? "tasks" : "lessons";
   // All in parallel: each query is a round trip to the database.
-  const [gradeLabel, grades, units, lessons] = await Promise.all([
+  const [gradeLabel, grades, units, lessons, toMark] = await Promise.all([
     gradeMap(),
     getGrades(),
     db.select().from(schema.units).where(eq(schema.units.grade, g)).orderBy(asc(schema.units.position), asc(schema.units.id)),
     db.select({ l: schema.lessons }).from(schema.lessons).innerJoin(schema.units, eq(schema.units.id, schema.lessons.unitId))
       .where(eq(schema.units.grade, g)).orderBy(asc(schema.lessons.position), asc(schema.lessons.id))
       .then((rows) => rows.map((r) => r.l)),
+    db.select({ n: sql<number>`count(*)` }).from(schema.taskSubmissions)
+      .innerJoin(schema.tasks, eq(schema.tasks.id, schema.taskSubmissions.taskId))
+      .where(and(eq(schema.tasks.gradeId, g), eq(schema.taskSubmissions.graded, false)))
+      .then((r) => Number(r[0]?.n ?? 0)),
   ]);
 
   const saved = sp.saved ? lessons.find((l) => l.id === Number(sp.saved)) : undefined;
@@ -31,9 +37,21 @@ export default async function Content({ searchParams }: { searchParams: Promise<
       {saved && <Notice kind="ok">{t("تم حفظ الدرس «{title}»", { title: saved.title })}</Notice>}
       <div className="flex gap-2">
         {grades.map(({ id: x }) => (
-          <Link key={x} href={`/t/content?grade=${x}`} className={x === g ? "btn-primary" : "btn-light"}>{t(gradeLabel[x ?? 0] ?? "—")}</Link>
+          <Link key={x} href={`/t/content?grade=${x}${tab === "tasks" ? "&tab=tasks" : ""}`} className={x === g ? "btn-primary" : "btn-light"}>{t(gradeLabel[x ?? 0] ?? "—")}</Link>
         ))}
       </div>
+
+      <div className="flex gap-1 border-b border-slate-200">
+        {([["lessons", t("الدروس")], ["tasks", t("المهام والواجبات")]] as const).map(([key, label]) => (
+          <Link key={key} href={`/t/content?grade=${g}${key === "tasks" ? "&tab=tasks" : ""}`}
+            className={`-mb-px border-b-2 px-4 py-2 text-sm font-semibold ${tab === key ? "border-blue-800 text-blue-900" : "border-transparent text-slate-500 hover:text-slate-800"}`}>
+            {label}
+            {key === "tasks" && toMark > 0 && <span className="badge ms-1 bg-amber-500 text-white">{toMark}</span>}
+          </Link>
+        ))}
+      </div>
+
+      {tab === "tasks" ? <TaskList grade={g} /> : <>
 
       {units.map((u) => {
         const ls = lessons.filter((l) => l.unitId === u.id);
@@ -90,6 +108,7 @@ export default async function Content({ searchParams }: { searchParams: Promise<
         </form>
         <p className="muted mt-2">{t("تاريخ الظهور اختياري: اتركه فارغًا لتظهر الوحدة فورًا.")}</p>
       </section>
+      </>}
     </>
   );
 }

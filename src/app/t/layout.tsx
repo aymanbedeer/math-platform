@@ -19,7 +19,6 @@ export default async function TeacherLayout({ children }: { children: React.Reac
   ["/t/students", t("الطلاب")],
   ["/t/classes", t("الصفوف والمجموعات")],
   ["/t/content", t("المحتوى")],
-  ["/t/tasks", t("المهام")],
   ["/t/announcements", t("الإعلانات")],
   ["/t/reports", t("التقارير")],
   ["/t/settings", t("الإعدادات")],
@@ -48,7 +47,7 @@ export default async function TeacherLayout({ children }: { children: React.Reac
             <Link key={href} href={href} className="whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100">
               {label}
               {href === "/t" && reqs > 0 && <span className="badge ms-1 bg-rose-600 text-white">{reqs}</span>}
-              {href === "/t/tasks" && toMark > 0 && <span className="badge ms-1 bg-amber-500 text-white">{toMark}</span>}
+              {href === "/t/content" && toMark > 0 && <span className="badge ms-1 bg-amber-500 text-white">{toMark}</span>}
             </Link>
           ))}
         </nav>

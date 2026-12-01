@@ -35,7 +35,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
 
   return (
     <>
-      <div className="text-sm text-slate-500"><Link href="/t/tasks" className="underline">{t("المهام والواجبات")}</Link></div>
+      <div className="text-sm text-slate-500"><Link href="/t/content?tab=tasks" className="underline">{t("المهام والواجبات")}</Link></div>
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="h1 flex-1">{task.title}</h1>
         <Link href={`/t/tasks/${id}/edit`} className="btn-light">{t("تعديل")}</Link>
