@@ -11,6 +11,8 @@ import { paymentPeriod } from "@/lib/subscription";
 import { youtubeId } from "@/lib/youtube";
 import { deleteFile, newKey, putFile } from "@/lib/storage";
 import { getI18n } from "@/i18n/server";
+import { checkRows } from "@/lib/student-import";
+import { sanitizeRows, type ImportRow } from "@/lib/import-columns";
 
 export type CredState = { error?: string; username?: string; password?: string; name?: string } | undefined;
 export type MsgState = { error?: string; ok?: string } | undefined;
@@ -386,4 +388,52 @@ export async function saveSettings(_: MsgState, f: FormData): Promise<MsgState> 
   }).where(eq(schema.settings.id, 1));
   revalidatePath("/", "layout");
   return { ok: t("تم حفظ الإعدادات") };
+}
+
+// ---------- Import students from a spreadsheet ----------
+
+export type ImportCheck = { errors: string[]; warnings: string[]; grade: string; group: string }[];
+export type ImportResult = ({ ok: true; username: string; password: string } | { ok: false; error: string })[];
+
+/** Check rows read from the teacher's file (preview step). Nothing is saved. */
+export async function checkStudentImport(rows: ImportRow[]): Promise<ImportCheck> {
+  const { t } = await getI18n();
+  await requireTeacher();
+  return (await checkRows(sanitizeRows(rows), t)).map((c) => ({ errors: c.errors, warnings: c.warnings, grade: c.gradeName ? t(c.gradeName) : "", group: c.groupName }));
+}
+
+/**
+ * Create the students in one batch of rows (the browser sends the file in small batches so each
+ * request stays short). Rows are checked again; a row with an error is skipped, the rest are created.
+ */
+export async function importStudents(rows: ImportRow[]): Promise<ImportResult> {
+  const { t } = await getI18n();
+  await requireTeacher();
+  const batch = sanitizeRows(rows).slice(0, 25);
+  const checked = await checkRows(batch, t);
+  const s = await getSettings();
+  const out: ImportResult = [];
+  for (let i = 0; i < batch.length; i++) {
+    const r = batch[i];
+    const c = checked[i];
+    if (c.errors.length || !c.gradeId) { out.push({ ok: false, error: c.errors.join(" · ") }); continue; }
+    try {
+      const username = c.username || await makeUsername("");
+      const password = r.password || tempPassword();
+      const [st] = await db.insert(schema.users).values({
+        role: "student", username, fullName: r.fullName.trim(), grade: c.gradeId, groupId: c.groupId,
+        parentPhone: c.parentPhone || null, phone: c.phone || null, email: c.email || null,
+        passwordHash: await hashPassword(password),
+      }).returning();
+      await log(st.id, "created", t("من ملف"));
+      if (c.months > 0) await recordPaymentFor(st.id, c.amount ?? s.monthlyFee * c.months, c.months, "cash", "");
+      out.push({ ok: true, username, password });
+    } catch (e) {
+      console.error("student import row failed", e);
+      const dup = String((e as { code?: string })?.code ?? "") === "23505";
+      out.push({ ok: false, error: dup ? t("اسم المستخدم مستخدم بالفعل") : t("تعذّر الحفظ") });
+    }
+  }
+  revalidatePath("/t", "layout");
+  return out;
 }

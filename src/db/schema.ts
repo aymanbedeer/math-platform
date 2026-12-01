@@ -154,6 +154,19 @@ export const passwordRequests = pgTable("password_requests", {
 });
 
 /**
+ * Emailed "forgot password" links. Only the sha256 of the token is stored; a token works once
+ * and expires after a short time.
+ */
+export const passwordResets = pgTable("password_resets", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  tokenHash: text("token_hash").notNull().unique(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("password_resets_user_idx").on(t.userId)]);
+
+/**
  * In-app notifications (the bell). Text is rendered from `kind` + `params` in the reader's
  * language, so the same row reads correctly in Arabic and English.
  */

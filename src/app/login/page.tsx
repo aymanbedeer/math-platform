@@ -8,7 +8,8 @@ import { getI18n } from "@/i18n/server";
 import { splitBrand } from "@/components/brand";
 
 /** Split-screen login: a navy brand panel (a strip on phones) beside a white form panel. */
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ reset?: string }> }) {
+  const { reset } = await searchParams;
   const { t } = await getI18n();
   const cur = await getCurrent();
   if (cur) redirect(cur.user.role === "teacher" ? "/t" : "/");
@@ -40,6 +41,9 @@ export default async function LoginPage() {
             <h2 className="text-2xl font-bold text-slate-900">{t("تسجيل الدخول")}</h2>
             <LangSwitch />
           </div>
+          {reset === "1" && (
+            <p className="mb-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{t("تم تعيين كلمة المرور الجديدة. سجّل الدخول بها الآن.")}</p>
+          )}
           <LoginForm />
           <div className="mt-4 text-center text-sm">
             <Link href="/forgot" className="text-blue-800 underline">{t("نسيت كلمة المرور؟")}</Link>

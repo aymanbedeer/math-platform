@@ -26,6 +26,7 @@ export default async function Students({ searchParams }: { searchParams: Promise
     <>
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="h1 flex-1">{t("الطلاب")} <span className="muted">({rows.length})</span></h1>
+        <Link href="/t/students/import" className="btn-light">{t("استيراد من ملف Excel")}</Link>
         <Link href="/t/students/new" className="btn-primary">{t("+ إضافة طالب")}</Link>
       </div>
       <form className="card flex flex-wrap gap-2">

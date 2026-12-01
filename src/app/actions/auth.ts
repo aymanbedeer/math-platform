@@ -1,9 +1,14 @@
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { and, eq, isNull, ne } from "drizzle-orm";
+import { and, eq, isNull, ne, sql } from "drizzle-orm";
+import { headers } from "next/headers";
 import { db, schema } from "@/db";
-import { bindDevice, createSession, destroySession, getCurrent } from "@/lib/auth";
+import { bindDevice, createSession, destroySession, getCurrent, getSettings } from "@/lib/auth";
+import { mailConfigured, sendMail } from "@/lib/mail";
+import { createResetToken, findValidReset, recentResetCount, RESET_MAX_PER_HOUR, RESET_TTL_MINUTES, siteUrl } from "@/lib/password-reset";
+import { splitBrand } from "@/components/brand";
+import { whatsappLink } from "@/components/ui";
 import { hashPassword, verifyPassword } from "@/lib/crypto";
 import { getI18n } from "@/i18n/server";
 
@@ -49,15 +54,117 @@ export async function logout() {
   redirect("/login");
 }
 
-export async function requestPasswordReset(_: FormState, form: FormData): Promise<FormState> {
-  const { t } = await getI18n();
-  const username = String(form.get("username") || "").trim().toLowerCase();
-  if (!username) return { error: t("اكتب اسم المستخدم") };
-  // Same answer whether or not the user exists; one open request per username.
+export type ForgotState = { error?: string; ok?: string; noEmail?: boolean; whatsapp?: string } | undefined;
+
+/** Teacher-side "forgot password" request (shown on the dashboard); one open request per username. */
+async function notifyTeacher(username: string) {
   const [open] = await db.select().from(schema.passwordRequests)
     .where(and(eq(schema.passwordRequests.username, username), eq(schema.passwordRequests.handled, false)));
   if (!open) await db.insert(schema.passwordRequests).values({ username: username.slice(0, 64) });
-  return { ok: t("تم إرسال طلبك للأستاذ. سيتواصل معك بكلمة مرور جديدة.") };
+}
+
+/**
+ * "Forgot password": the user types their username or the email on their profile. Each matching
+ * account that has an email gets a single-use link that expires in RESET_TTL_MINUTES. An account
+ * without an email is told to contact the teacher, and the teacher gets a request on the dashboard.
+ */
+export async function requestPasswordReset(_: ForgotState, form: FormData): Promise<ForgotState> {
+  const { t, lang } = await getI18n();
+  const id = String(form.get("username") || "").trim().toLowerCase().slice(0, 200);
+  if (!id) return { error: t("اكتب اسم المستخدم أو البريد الإلكتروني") };
+  const sent = { ok: t("إذا كان للحساب بريد إلكتروني مسجّل، فقد أرسلنا إليه رابطًا لتعيين كلمة مرور جديدة. الرابط صالح لمدة {m} دقيقة. إن لم يصلك خلال دقائق فافحص مجلد الرسائل غير المرغوب فيها (Spam) أو تواصل مع الأستاذ.", { m: RESET_TTL_MINUTES }) };
+
+  const users = id.includes("@")
+    ? (await db.select().from(schema.users).where(eq(sql`lower(${schema.users.email})`, id))).slice(0, 5)
+    : await db.select().from(schema.users).where(eq(schema.users.username, id));
+  if (users.length === 0) return sent; // same answer as success, so accounts can't be probed by email
+
+  const settings = await getSettings();
+  const withEmail = users.filter((u) => u.email);
+  if (withEmail.length === 0 || !mailConfigured()) {
+    await notifyTeacher(users[0].username);
+    return {
+      noEmail: true,
+      whatsapp: settings.whatsapp ? whatsappLink(settings.whatsapp) : undefined,
+      ok: withEmail.length === 0
+        ? t("لا يوجد بريد إلكتروني مسجّل في حسابك، لذلك لا يمكن إرسال رابط. تواصل مع الأستاذ ليعطيك كلمة مرور جديدة، وقد أرسلنا له طلبك. بعد الدخول أضف بريدك من صفحة «حسابي».")
+        : t("إرسال البريد غير مفعّل في المنصة حاليًا. أرسلنا طلبك للأستاذ وسيتواصل معك بكلمة مرور جديدة."),
+    };
+  }
+
+  const base = siteUrl(await headers());
+  const { main } = splitBrand(settings.platformName);
+  let failed = false;
+  for (const u of withEmail) {
+    if ((await recentResetCount(u.id)) >= RESET_MAX_PER_HOUR) continue; // quietly limit repeated requests
+    const link = `${base}/reset/${await createResetToken(u.id)}`;
+    try {
+      await sendMail({ to: u.email!, fromName: main, ...resetEmail({ t, lang, name: u.fullName, username: u.username, link, platform: settings.platformName }) });
+    } catch (e) {
+      console.error("password reset email failed", e);
+      failed = true;
+    }
+  }
+  if (failed) {
+    await notifyTeacher(withEmail[0].username);
+    return { noEmail: true, whatsapp: settings.whatsapp ? whatsappLink(settings.whatsapp) : undefined, error: t("تعذّر إرسال البريد الآن. أرسلنا طلبك للأستاذ، ويمكنك المحاولة مرة أخرى لاحقًا.") };
+  }
+  return sent;
+}
+
+function esc(s: string) {
+  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+}
+
+function resetEmail({ t, lang, name, username, link, platform }: {
+  t: (ar: string, v?: Record<string, string | number>) => string; lang: string; name: string; username: string; link: string; platform: string;
+}) {
+  const dir = lang === "en" ? "ltr" : "rtl";
+  const subject = t("إعادة تعيين كلمة المرور - {p}", { p: platform });
+  const hello = t("مرحبًا {name}،", { name });
+  const body = t("وصلنا طلب لتعيين كلمة مرور جديدة لحسابك ({u}). اضغط الزر لاختيار كلمة مرور جديدة. الرابط يعمل مرة واحدة فقط وينتهي بعد {m} دقيقة.", { u: username, m: RESET_TTL_MINUTES });
+  const ignore = t("إذا لم تطلب ذلك فتجاهل هذه الرسالة، ولن تتغير كلمة المرور.");
+  const button = t("تعيين كلمة مرور جديدة");
+  const text = `${hello}\n\n${body}\n\n${link}\n\n${ignore}\n\n${platform}`;
+  const html = `<!doctype html><html dir="${dir}" lang="${lang}"><body style="margin:0;background:#f1f2f4;font-family:Tahoma,Arial,sans-serif">
+<div dir="${dir}" style="max-width:480px;margin:24px auto;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #e2e8f0">
+<div style="background:#1f3a93;color:#fff;padding:18px 24px;font-size:18px;font-weight:bold">${esc(platform)}</div>
+<div style="padding:24px;color:#0f172a;font-size:15px;line-height:1.8">
+<p style="margin:0 0 12px">${esc(hello)}</p>
+<p style="margin:0 0 20px">${esc(body)}</p>
+<p style="text-align:center;margin:0 0 20px"><a href="${esc(link)}" style="display:inline-block;background:#1f3a93;color:#fff;text-decoration:none;padding:12px 28px;border-radius:12px;font-weight:bold">${esc(button)}</a></p>
+<p style="margin:0 0 8px;font-size:12px;color:#64748b;direction:ltr;text-align:left;word-break:break-all">${esc(link)}</p>
+<p style="margin:16px 0 0;font-size:13px;color:#64748b">${esc(ignore)}</p>
+</div></div></body></html>`;
+  return { subject, text, html };
+}
+
+/** Sets a new password from an emailed link. The link works once; every signed-in session is ended. */
+export async function resetPassword(_: FormState, form: FormData): Promise<FormState> {
+  const { t } = await getI18n();
+  const token = String(form.get("token") || "");
+  const newPw = String(form.get("new") || "");
+  const confirm = String(form.get("confirm") || "");
+  if (newPw.length < 6) return { error: t("كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل") };
+  if (newPw !== confirm) return { error: t("كلمتا المرور غير متطابقتين") };
+  const row = await findValidReset(token);
+  if (!row) return { error: t("الرابط غير صالح أو انتهت صلاحيته. اطلب رابطًا جديدًا.") };
+  // Claim the token atomically so it can't be used twice.
+  const claimed = await db.update(schema.passwordResets).set({ usedAt: new Date() })
+    .where(and(eq(schema.passwordResets.id, row.reset.id), isNull(schema.passwordResets.usedAt)))
+    .returning({ id: schema.passwordResets.id });
+  if (claimed.length === 0) return { error: t("الرابط غير صالح أو انتهت صلاحيته. اطلب رابطًا جديدًا.") };
+  const now = new Date();
+  await db.update(schema.users).set({
+    passwordHash: await hashPassword(newPw), mustChangePassword: false, failedLogins: 0, lockedUntil: null,
+  }).where(eq(schema.users.id, row.user.id));
+  // Other links for this account stop working, and every device is signed out.
+  await db.update(schema.passwordResets).set({ usedAt: now })
+    .where(and(eq(schema.passwordResets.userId, row.user.id), isNull(schema.passwordResets.usedAt)));
+  await db.update(schema.sessions).set({ revokedAt: now })
+    .where(and(eq(schema.sessions.userId, row.user.id), isNull(schema.sessions.revokedAt)));
+  await db.update(schema.passwordRequests).set({ handled: true }).where(eq(schema.passwordRequests.username, row.user.username));
+  redirect("/login?reset=1");
 }
 
 export async function changeOwnPassword(_: FormState, form: FormData): Promise<FormState> {
