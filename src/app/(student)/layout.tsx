@@ -1,5 +1,5 @@
 import LogoMark from "@/components/logo";
-import Link from "next/link";
+import ActiveLink from "@/components/active-link";
 import { requireStudent } from "@/lib/auth";
 import { logout } from "@/app/actions/auth";
 import LangSwitch from "@/components/lang-switch";
@@ -56,16 +56,16 @@ export default async function StudentLayout({ children }: { children: React.Reac
 }
 
 function NavLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return <Link href={href} className="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100">{children}</Link>;
+  return <ActiveLink href={href} className="rounded-lg px-3 py-1.5 text-sm font-medium" activeClassName="bg-blue-800 text-white shadow-sm" idleClassName="text-slate-700 hover:bg-slate-100">{children}</ActiveLink>;
 }
 function Count({ n }: { n: number }) {
   return <span className="ms-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-bold text-white">{n}</span>;
 }
 function BottomLink({ href, icon, count = 0, children }: { href: string; icon: string; count?: number; children: React.ReactNode }) {
   return (
-    <Link href={href} className="relative flex flex-col items-center py-2 text-xs font-medium text-slate-700">
+    <ActiveLink href={href} className="relative flex flex-col items-center py-2 text-xs" activeClassName="bg-blue-800 font-bold text-white" idleClassName="font-medium text-slate-700">
       <span className="text-lg leading-none">{icon}</span>{children}
       {count > 0 && <span className="absolute end-[22%] top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">{count}</span>}
-    </Link>
+    </ActiveLink>
   );
 }

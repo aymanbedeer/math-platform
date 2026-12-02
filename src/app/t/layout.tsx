@@ -1,5 +1,6 @@
 import LogoMark from "@/components/logo";
 import Link from "next/link";
+import ActiveLink from "@/components/active-link";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { getSettings, requireTeacher } from "@/lib/auth";
@@ -44,11 +45,11 @@ export default async function TeacherLayout({ children }: { children: React.Reac
         </div>
         <nav className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-2 pb-2">
           {nav.map(([href, label]) => (
-            <Link key={href} href={href} className="whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100">
+            <ActiveLink key={href} href={href} className="whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium" activeClassName="bg-blue-800 text-white shadow-sm" idleClassName="text-slate-700 hover:bg-slate-100">
               {label}
               {href === "/t" && reqs > 0 && <span className="badge ms-1 bg-rose-600 text-white">{reqs}</span>}
               {href === "/t/content" && toMark > 0 && <span className="badge ms-1 bg-amber-500 text-white">{toMark}</span>}
-            </Link>
+            </ActiveLink>
           ))}
         </nav>
       </header>
