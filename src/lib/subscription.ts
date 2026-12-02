@@ -42,9 +42,9 @@ export const statusColor: Record<SubStatus, string> = {
 };
 
 export const gradeLabel: Record<number, string> = {
-  1: "الأول الثانوي",
-  2: "الثاني الثانوي",
-  3: "الثالث الثانوي",
+  1: "الصف العاشر",
+  2: "الصف الحادي عشر",
+  3: "الصف الثاني عشر",
 };
 
 export const lessonStatus: Record<string, [string, string]> = {
