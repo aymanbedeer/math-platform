@@ -35,7 +35,7 @@ export default async function TeacherLayout({ children }: { children: React.Reac
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-800 text-white md:h-14 md:w-14 md:rounded-2xl"><LogoMark className="h-6 w-6 md:h-9 md:w-9" /></div>
           <div className="min-w-0 flex-1">
             <Brand name={s.platformName} />
-            <div className="truncate text-xs font-semibold text-blue-800">{me.fullName}</div>
+            <div className="text-xs font-semibold text-blue-800">{me.fullName}</div>
           </div>
           <Bell href="/t/notifications" unread={unread} />
           <Link href="/t/profile" className="btn-light" title={t("ملفي الشخصي")}>👤<span className="hidden sm:inline">{t("ملفي الشخصي")}</span></Link>
