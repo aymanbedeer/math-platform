@@ -11,9 +11,10 @@ import { studentPayments } from "@/lib/students";
 import { StatusBadge, whatsappLink } from "@/components/ui";
 import { SubmitButton } from "@/components/client";
 import {
-  activateStudent, deleteStudent, endSessions, extendStudent, removeDevice, recordPayment, setExempt, suspendStudent, updateStudent,
+  activateStudent, deleteStudent, removeStudentAvatar, endSessions, extendStudent, removeDevice, recordPayment, setExempt, suspendStudent, updateStudent,
 } from "@/app/actions/teacher";
 import ResetPassword from "./reset";
+import Avatar from "@/components/avatar";
 import { getI18n } from "@/i18n/server";
 
 const eventLabel: Record<string, string> = {
@@ -53,6 +54,7 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
   return (
     <>
       <div className="flex flex-wrap items-center gap-3">
+        <Avatar user={st} className="h-16 w-16 text-2xl" />
         <h1 className="h1">{st.fullName}</h1>
         <StatusBadge status={status} />
         {st.exempt && <span className="badge bg-blue-100 text-blue-800">{t("معفى من الدفع")}</span>}
@@ -113,6 +115,11 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
             <SubmitButton className="btn-light">{t("إنهاء الجلسات المفتوحة (")}{openSessions.length})</SubmitButton>
           </form>
           <ResetPassword id={id} loginUrl={loginUrl} />
+          {st.avatarKey && (
+            <form action={removeStudentAvatar.bind(null, id)}>
+              <SubmitButton className="btn-light" confirm={t("إزالة الصورة الشخصية لهذا الطالب؟")}>{t("إزالة صورة الطالب")}</SubmitButton>
+            </form>
+          )}
         </div>
       </section>
 

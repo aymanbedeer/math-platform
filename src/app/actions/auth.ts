@@ -9,7 +9,9 @@ import { mailConfigured, sendMail } from "@/lib/mail";
 import { createResetToken, findValidReset, recentResetCount, RESET_MAX_PER_HOUR, RESET_TTL_MINUTES, siteUrl } from "@/lib/password-reset";
 import { splitBrand } from "@/components/brand";
 import { whatsappLink } from "@/components/ui";
-import { hashPassword, verifyPassword } from "@/lib/crypto";
+import { hashPassword, randomHex, verifyPassword } from "@/lib/crypto";
+import { deleteFile, putFile } from "@/lib/storage";
+import { AVATAR_MAX_BYTES, imageType } from "@/lib/avatar";
 import { getI18n } from "@/i18n/server";
 
 const MAX_FAILS = 5;
@@ -205,4 +207,35 @@ export async function updateProfile(_: FormState, form: FormData): Promise<FormS
   await db.update(schema.users).set(patch).where(eq(schema.users.id, cur.user.id));
   revalidatePath("/", "layout");
   return { ok: t("تم حفظ بياناتك") };
+}
+
+/** Saves the signed-in user's profile photo (already cropped and shrunk in the browser). */
+export async function setAvatar(form: FormData): Promise<FormState> {
+  const { t } = await getI18n();
+  const cur = await getCurrent();
+  if (!cur) redirect("/login");
+  const file = form.get("photo");
+  if (!(file instanceof File) || !file.size) return { error: t("اختر صورة") };
+  if (file.size > AVATAR_MAX_BYTES) return { error: t("الصورة كبيرة جدًا") };
+  const data = await file.arrayBuffer();
+  const type = imageType(new Uint8Array(data.slice(0, 16)));
+  if (!type) return { error: t("الملف ليس صورة صالحة") };
+  const key = `avatars/${cur.user.id}-${randomHex(8)}.${type.split("/")[1]}`;
+  await putFile(key, data, type);
+  await db.update(schema.users).set({ avatarKey: key }).where(eq(schema.users.id, cur.user.id));
+  if (cur.user.avatarKey) await deleteFile(cur.user.avatarKey).catch(() => {});
+  revalidatePath("/", "layout");
+  return { ok: t("تم حفظ الصورة") };
+}
+
+export async function removeAvatar(): Promise<FormState> {
+  const { t } = await getI18n();
+  const cur = await getCurrent();
+  if (!cur) redirect("/login");
+  if (cur.user.avatarKey) {
+    await db.update(schema.users).set({ avatarKey: null }).where(eq(schema.users.id, cur.user.id));
+    await deleteFile(cur.user.avatarKey).catch(() => {});
+  }
+  revalidatePath("/", "layout");
+  return { ok: t("تمت إزالة الصورة") };
 }

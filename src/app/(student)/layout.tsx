@@ -5,6 +5,7 @@ import { logout } from "@/app/actions/auth";
 import LangSwitch from "@/components/lang-switch";
 import { getI18n } from "@/i18n/server";
 import Brand from "@/components/brand";
+import Avatar from "@/components/avatar";
 import { Bell } from "@/components/notifications";
 import { unreadCount } from "@/lib/notify";
 import { submissionsByStudent, taskState, tasksForStudent } from "@/lib/tasks";
@@ -37,6 +38,7 @@ export default async function StudentLayout({ children }: { children: React.Reac
               <NavLink href="/account">{t("حسابي")}</NavLink>
             </nav>
           )}
+          {canViewPaid && <Link href="/account#photo" title={t("حسابي")} className="hidden rounded-full md:block"><Avatar user={user} /></Link>}
           <Bell href="/notifications" unread={unread} />
           <LangSwitch />
           <form action={logout}><button className="btn-light" aria-label={t("خروج")} title={t("خروج")}><svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 sm:hidden rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /></svg><span className="hidden sm:inline">{t("خروج")}</span></button></form>
@@ -48,7 +50,7 @@ export default async function StudentLayout({ children }: { children: React.Reac
           <BottomLink href="/" icon="⌂">{t("الرئيسية")}</BottomLink>
           <BottomLink href="/lessons" icon="▤">{t("الدروس")}</BottomLink>
           <BottomLink href="/tasks" icon="✎" count={due}>{t("المهام")}</BottomLink>
-          <BottomLink href="/account" icon="◉">{t("حسابي")}</BottomLink>
+          <BottomLink href="/account" icon={<Avatar user={user} className="h-[1.125rem] w-[1.125rem] text-[10px]" />}>{t("حسابي")}</BottomLink>
         </nav>
       )}
     </div>
@@ -61,7 +63,7 @@ function NavLink({ href, children }: { href: string; children: React.ReactNode }
 function Count({ n }: { n: number }) {
   return <span className="ms-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-bold text-white">{n}</span>;
 }
-function BottomLink({ href, icon, count = 0, children }: { href: string; icon: string; count?: number; children: React.ReactNode }) {
+function BottomLink({ href, icon, count = 0, children }: { href: string; icon: React.ReactNode; count?: number; children: React.ReactNode }) {
   return (
     <Link href={href} className="relative flex flex-col items-center py-2 text-xs font-medium text-slate-700">
       <span className="text-lg leading-none">{icon}</span>{children}

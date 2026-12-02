@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Avatar from "@/components/avatar";
 import { notFound } from "next/navigation";
 import { and, asc, eq, or } from "drizzle-orm";
 import { db, schema } from "@/db";
@@ -63,7 +64,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
               const s = byStudent.get(u.id);
               return (
                 <tr key={u.id}>
-                  <td><Link href={`/t/students/${u.id}`} className="font-semibold text-blue-800 hover:underline">{u.fullName}</Link></td>
+                  <td><div className="flex items-center gap-2"><Avatar user={u} className="h-8 w-8 text-xs" /><Link href={`/t/students/${u.id}`} className="font-semibold text-blue-800 hover:underline">{u.fullName}</Link></div></td>
                   <td>{s ? (s.graded
                     ? <span className="badge bg-emerald-100 text-emerald-800">{t("مُصحَّح")}</span>
                     : <span className="badge bg-amber-100 text-amber-800">{t("يحتاج تصحيح")}</span>)

@@ -6,6 +6,8 @@ import { studentPayments } from "@/lib/students";
 import { StatusBadge } from "@/components/ui";
 import PasswordForm from "@/components/password-form";
 import ProfileForm from "@/components/profile-form";
+import AvatarUpload from "@/components/avatar-upload";
+import { avatarUrl } from "@/lib/avatar";
 import { getI18n } from "@/i18n/server";
 
 export default async function Account() {
@@ -27,6 +29,11 @@ export default async function Account() {
         <div className="flex items-center justify-between"><span className="muted">{t("الصف")}</span><span>{t(gradeLabel[user.grade ?? 0] ?? "—")}</span></div>
         <div className="flex items-center justify-between"><span className="muted">{t("الاشتراك")}</span>
           <span className="flex items-center gap-2"><StatusBadge status={status} />{user.exempt ? t("معفى") : date(user.expiresAt)}</span></div>
+      </section>
+
+      <section id="photo" className="card">
+        <h2 className="mb-3 font-bold">{t("صورتي الشخصية")}</h2>
+        <AvatarUpload src={avatarUrl(user)} name={user.fullName} hint={t("تظهر لك وللأستاذ فقط. تُصغَّر الصورة تلقائيًا.")} />
       </section>
 
       <section id="profile" className="card">
