@@ -22,7 +22,7 @@ export default async function EditTask({ params }: { params: Promise<{ id: strin
         initial={{
           title: task.title, instructions: task.instructions ?? "", gradeId: task.gradeId, groupId: task.groupId,
           dueAt: task.dueAt.toISOString(), allowLate: task.allowLate, showAnswers: task.showAnswers, published: task.published,
-          questions: qs.map((q) => ({ kind: q.kind, prompt: q.prompt, options: q.options ?? [], correct: q.correct ?? [], points: q.points })),
+          questions: qs.map((q) => ({ id: q.id, kind: q.kind, prompt: q.prompt, options: q.options ?? [], correct: q.correct ?? [], points: q.points })),
         }}
         grades={grades} groups={await getGroups()} locked={!!sub} action={saveTask.bind(null, id)} />
     </>

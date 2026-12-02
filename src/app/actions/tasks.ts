@@ -12,21 +12,21 @@ import { notifyStudents, notifyTeachers, notifyUser } from "@/lib/notify";
 
 export type TaskMsg = { error?: string; ok?: string } | undefined;
 
-type QIn = { kind: QuestionKind; prompt: string; options?: string[]; correct?: (number | string)[]; points?: number };
+type QIn = { id?: number; kind: QuestionKind; prompt: string; options?: string[]; correct?: (number | string)[]; points?: number };
 type TaskIn = {
   title: string; instructions?: string; gradeId: number; groupId?: number | null; dueAt: string;
   allowLate?: boolean; showAnswers?: boolean; published?: boolean; questions: QIn[];
 };
 
 /** Validates the editor's JSON. Returns an Arabic error key or the cleaned task. */
-function clean(raw: unknown): { error: string } | { task: TaskIn } {
+function clean(raw: unknown): { error: string; n?: number } | { task: TaskIn } {
   const d = raw as TaskIn;
   if (!d || typeof d.title !== "string" || !d.title.trim()) return { error: "اكتب عنوان المهمة" };
   const due = new Date(d.dueAt);
   if (Number.isNaN(due.getTime())) return { error: "اختر موعد التسليم" };
   if (!Array.isArray(d.questions) || !d.questions.length) return { error: "أضف سؤالًا واحدًا على الأقل" };
   const questions: QIn[] = [];
-  for (const q of d.questions.slice(0, 100)) {
+  for (const [n, q] of d.questions.slice(0, 100).entries()) {
     if (!questionKinds.includes(q.kind)) return { error: "نوع سؤال غير معروف" };
     const prompt = String(q.prompt ?? "").trim();
     if (!prompt) return { error: "اكتب نص كل سؤال" };
@@ -36,7 +36,7 @@ function clean(raw: unknown): { error: string } | { task: TaskIn } {
       options = (q.options ?? []).map((o) => String(o).trim()).filter(Boolean).slice(0, 10);
       if (options.length < 2) return { error: "سؤال الاختيار يحتاج اختيارين على الأقل" };
       correct = (q.correct ?? []).map(Number).filter((i) => Number.isInteger(i) && i >= 0 && i < options!.length);
-      if (!correct.length) return { error: "حدّد الإجابة الصحيحة لكل سؤال اختيار" };
+      if (!correct.length) return { error: "حدّد الإجابة الصحيحة في السؤال {n}", n: n + 1 };
       if (q.kind === "single") correct = correct.slice(0, 1);
     } else if (q.kind === "truefalse") {
       const c = Number((q.correct ?? [])[0]);
@@ -45,7 +45,7 @@ function clean(raw: unknown): { error: string } | { task: TaskIn } {
     } else if (q.kind === "short") {
       correct = (q.correct ?? []).map((x) => String(x).trim()).filter(Boolean).slice(0, 10);
     }
-    questions.push({ kind: q.kind, prompt: prompt.slice(0, 4000), options, correct, points });
+    questions.push({ id: Number(q.id) || undefined, kind: q.kind, prompt: prompt.slice(0, 4000), options, correct, points });
   }
   return { task: {
     title: d.title.trim().slice(0, 200), instructions: String(d.instructions ?? "").trim().slice(0, 4000),
@@ -61,7 +61,7 @@ export async function saveTask(taskId: number | null, _: TaskMsg, f: FormData): 
   let raw: unknown;
   try { raw = JSON.parse(String(f.get("data") ?? "")); } catch { return { error: t("تعذّر حفظ المهمة") }; }
   const r = clean(raw);
-  if ("error" in r) return { error: t(r.error) };
+  if ("error" in r) return { error: t(r.error, r.n ? { n: r.n } : undefined) };
   const d = r.task;
   const mode = f.get("mode");
   if (mode) d.published = mode === "publish";
@@ -76,13 +76,14 @@ export async function saveTask(taskId: number | null, _: TaskMsg, f: FormData): 
     dueAt: new Date(d.dueAt), allowLate: !!d.allowLate, showAnswers: !!d.showAnswers, published: !!d.published,
   };
   let id = taskId;
+  let regrade: number[] = [];
   const wasPublished = taskId ? (await db.select({ p: schema.tasks.published }).from(schema.tasks).where(eq(schema.tasks.id, taskId)))[0]?.p : false;
   await db.transaction(async (tx) => {
     if (id) {
       await tx.update(schema.tasks).set(values).where(eq(schema.tasks.id, id));
       const [hasSub] = await tx.select({ id: schema.taskSubmissions.id }).from(schema.taskSubmissions)
         .where(eq(schema.taskSubmissions.taskId, id)).limit(1);
-      if (hasSub) return; // keep questions as they are
+      if (hasSub) { regrade = await updateAnswerKey(tx, id, d.questions); return; } // only the answer key may change
       await tx.delete(schema.taskQuestions).where(eq(schema.taskQuestions.taskId, id));
     } else {
       [{ id }] = await tx.insert(schema.tasks).values(values).returning({ id: schema.tasks.id });
@@ -91,11 +92,43 @@ export async function saveTask(taskId: number | null, _: TaskMsg, f: FormData): 
       taskId: id!, position: i, kind: q.kind, prompt: q.prompt, options: q.options ?? null, correct: q.correct ?? null, points: q.points ?? 1,
     })));
   });
+  for (const s of regrade) await refreshScore(s);
   if (values.published && !wasPublished) await announceTask(id!);
   revalidatePath("/t/tasks");
   revalidatePath("/t/content");
   revalidatePath("/tasks");
   redirect(`/t/tasks/${id}`);
+}
+
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+/**
+ * After students have submitted, the teacher may still fix the correct answers. Answers that were
+ * marked automatically are marked again; marks the teacher changed by hand are kept.
+ * Returns the submissions whose score must be recomputed.
+ */
+async function updateAnswerKey(tx: Tx, taskId: number, incoming: QIn[]) {
+  const existing = await tx.select().from(schema.taskQuestions).where(eq(schema.taskQuestions.taskId, taskId));
+  const touched = new Set<number>();
+  for (const q of incoming) {
+    const old = existing.find((e) => e.id === q.id && e.kind === q.kind);
+    if (!old || !["single", "multi", "truefalse", "short"].includes(old.kind)) continue;
+    const correct = q.correct ?? [];
+    if (old.kind !== "short" && correct.some((c) => Number(c) >= (old.options?.length ?? 2))) continue;
+    if (JSON.stringify(correct) === JSON.stringify(old.correct ?? [])) continue;
+    await tx.update(schema.taskQuestions).set({ correct }).where(eq(schema.taskQuestions.id, old.id));
+    const updated = { ...old, correct };
+    const answers = await tx.select().from(schema.taskAnswers).where(eq(schema.taskAnswers.questionId, old.id));
+    for (const a of answers) {
+      const before = autoPoints(old, a.value);
+      if (a.points !== before) continue; // the teacher marked this one by hand
+      const after = autoPoints(updated, a.value);
+      if (after === a.points) continue;
+      await tx.update(schema.taskAnswers).set({ points: after }).where(eq(schema.taskAnswers.id, a.id));
+      touched.add(a.submissionId);
+    }
+  }
+  return [...touched];
 }
 
 /** Tells the task's students that a new task is waiting for them. */
