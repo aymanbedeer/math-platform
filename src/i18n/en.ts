@@ -3,9 +3,9 @@
 export const EN: Record<string, string> = {
   // Labels shared across the app
   "الأستاذ": "Teacher",
-  "الأول الثانوي": "Grade 10",
-  "الثاني الثانوي": "Grade 11",
-  "الثالث الثانوي": "Grade 12",
+  "الأول الثانوي": "1st Secondary",
+  "الثاني الثانوي": "2nd Secondary",
+  "الثالث الثانوي": "3rd Secondary",
   "مفعّل": "Active",
   "فترة سماح": "Grace period",
   "موقوف": "Locked",
