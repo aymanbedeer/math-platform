@@ -16,10 +16,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: s.platformName,
     robots: { index: false, follow: false },
+    appleWebApp: { capable: true, title: s.platformName, statusBarStyle: "default" },
   };
 }
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#1e3a8a" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#1f3a93" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { lang, dir } = await getI18n();
