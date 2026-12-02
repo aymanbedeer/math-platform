@@ -81,7 +81,6 @@ export const EN: Record<string, string> = {
   "تغيير كلمة مرورك": "Change your password",
 
   // Teacher navigation
-  "لوحة تحكم المعلم": "Teacher dashboard",
   "الملخص": "Summary",
   "الطلاب": "Students",
   "المحتوى": "Content",
