@@ -5,6 +5,7 @@ import { gradeMap, getGrades } from "@/lib/grades";
 import { listStudents } from "@/lib/students";
 import { getGroups } from "@/lib/grades";
 import { StatusBadge } from "@/components/ui";
+import Avatar from "@/components/avatar";
 import { getI18n } from "@/i18n/server";
 import { bulkUpdateStudents } from "@/app/actions/teacher";
 import BulkBar from "./bulk";
@@ -62,8 +63,13 @@ export default async function Students({ searchParams }: { searchParams: Promise
               <tr key={r.id} className="hover:bg-slate-50">
                 <td><input type="checkbox" name="ids" value={r.id} className="h-4 w-4" aria-label={r.fullName} /></td>
                 <td>
-                  <Link href={`/t/students/${r.id}`} className="font-semibold text-blue-800 hover:underline">{r.fullName}</Link>
-                  <div className="text-xs text-slate-400" dir="ltr">{r.username}</div>
+                  <div className="flex items-center gap-2">
+                    <Avatar user={r} />
+                    <div className="min-w-0">
+                      <Link href={`/t/students/${r.id}`} className="font-semibold text-blue-800 hover:underline">{r.fullName}</Link>
+                      <div className="text-xs text-slate-400" dir="ltr">{r.username}</div>
+                    </div>
+                  </div>
                 </td>
                 <td className="whitespace-nowrap">{t(gradeLabel[r.grade ?? 0] ?? "—")}</td>
                 <td className="whitespace-nowrap">{r.groupId && groupName.has(r.groupId) ? <Link href={`/t/students?group=${r.groupId}`} className="badge bg-amber-100 text-amber-800 hover:underline">{groupName.get(r.groupId)}</Link> : <span className="text-slate-400">—</span>}</td>

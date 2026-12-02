@@ -38,6 +38,7 @@ export const users = pgTable("users", {
   parentPhone: text("parent_phone"),
   email: text("email"), // optional personal email, set by the user on their profile
   phone: text("phone"), // optional own phone number, set by the user on their profile
+  avatarKey: text("avatar_key"), // storage key of the small profile photo (WebP/JPEG, ~256px), set by the user
   groupId: integer("group_id").references(() => groups.id, { onDelete: "set null" }), // must be a group of the student's grade
   expiresAt: date("expires_at", { mode: "string" }),
   exempt: boolean("exempt").notNull().default(false),

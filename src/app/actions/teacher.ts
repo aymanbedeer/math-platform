@@ -104,8 +104,22 @@ export async function bulkUpdateStudents(f: FormData) {
   revalidatePath("/t", "layout");
 }
 
+/** Removes a student's profile photo (for example an unsuitable picture). */
+export async function removeStudentAvatar(id: number) {
+  await requireTeacher();
+  const [st] = await db.select({ avatarKey: schema.users.avatarKey }).from(schema.users)
+    .where(and(eq(schema.users.id, id), eq(schema.users.role, "student")));
+  if (st?.avatarKey) {
+    await db.update(schema.users).set({ avatarKey: null }).where(eq(schema.users.id, id));
+    await deleteFile(st.avatarKey).catch(() => {});
+  }
+  revalidatePath("/t", "layout");
+}
+
 export async function deleteStudent(id: number) {
   await requireTeacher();
+  const [st] = await db.select({ avatarKey: schema.users.avatarKey }).from(schema.users).where(eq(schema.users.id, id));
+  if (st?.avatarKey) await deleteFile(st.avatarKey).catch(() => {});
   await db.delete(schema.users).where(and(eq(schema.users.id, id), eq(schema.users.role, "student")));
   revalidatePath("/t", "layout");
   redirect("/t/students");
