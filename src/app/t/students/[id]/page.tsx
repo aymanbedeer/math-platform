@@ -67,7 +67,6 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
           <Row k={t("رقم الهاتف")} v={st.parentPhone ? (
             <a className="text-blue-800 underline" dir="ltr" target="_blank" href={whatsappLink(st.parentPhone)}>{st.parentPhone}</a>
           ) : "—"} />
-          <Row k={t("هاتف الطالب")} v={st.phone ? <a className="text-blue-800 underline" dir="ltr" target="_blank" href={whatsappLink(st.phone)}>{st.phone}</a> : "—"} />
           <Row k={t("البريد الإلكتروني")} v={st.email ? <a className="text-blue-800 underline break-all" dir="ltr" href={`mailto:${st.email}`}>{st.email}</a> : "—"} />
           <Row k={t("ينتهي الاشتراك")} v={st.exempt ? t("معفى") : date(st.expiresAt)} />
           {st.expiresAt && !st.exempt && s.graceDays > 0 && <Row k={t("آخر يوم في السماح")} v={date(addDays(st.expiresAt, s.graceDays))} />}
