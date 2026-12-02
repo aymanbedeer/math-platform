@@ -98,13 +98,12 @@ export const EN: Record<string, string> = {
   "اسم مستخدم غير موجود": "Unknown username",
   "تجاهل": "Dismiss",
   "ينتهي اشتراكهم خلال أسبوع": "Subscriptions ending this week",
-  "تواصل مع ولي الأمر قبل الإيقاف.": "Contact the parent before the account locks.",
+  "تواصل مع الطالب قبل الإيقاف.": "Contact the student before the account locks.",
   "لا يوجد": "None",
   "في فترة السماح الآن": "In the grace period now",
   "سيتوقف حسابهم تلقائيًا بعد": "Their accounts lock automatically",
   "يوم من تاريخ الانتهاء.": "days after the expiry date.",
   "ينتهي": "Expires",
-  "واتساب ولي الأمر": "WhatsApp parent",
   "السلام عليكم، نذكّركم بأن اشتراك {name} في {platform} ينتهي يوم {date}.": "Hello, a reminder that {name}'s subscription to {platform} ends on {date}.",
 
   // Students list
