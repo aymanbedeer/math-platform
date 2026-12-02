@@ -62,7 +62,7 @@ export default async function Summary() {
 
       <section className="card">
         <h2 className="mb-1 font-bold">{t("ينتهي اشتراكهم خلال أسبوع")}</h2>
-        <p className="muted mb-3">{t("تواصل مع ولي الأمر قبل الإيقاف.")}</p>
+        <p className="muted mb-3">{t("تواصل مع الطالب قبل الإيقاف.")}</p>
         <StudentMiniList rows={expiring} s={s} empty={t("لا يوجد")} />
       </section>
 
@@ -94,7 +94,7 @@ async function StudentMiniList({ rows, s, empty }: {
           {x.parentPhone && (
             <a className="btn-light" target="_blank" href={whatsappLink(x.parentPhone,
               t("السلام عليكم، نذكّركم بأن اشتراك {name} في {platform} ينتهي يوم {date}.", { name: x.fullName, platform: s.platformName, date: date(x.expiresAt) }))}>
-              {t("واتساب ولي الأمر")}
+              {t("تواصل عبر واتساب")}
             </a>
           )}
         </li>

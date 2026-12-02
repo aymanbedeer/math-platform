@@ -64,10 +64,9 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
           <Row k={t("اسم المستخدم")} v={<span dir="ltr" className="font-mono">{st.username}</span>} />
           <Row k={t("الصف")} v={t(gradeLabel[st.grade ?? 0] ?? "—")} />
           <Row k={t("المجموعة")} v={allGroups.find((g) => g.id === st.groupId)?.name || "—"} />
-          <Row k={t("رقم ولي الأمر")} v={st.parentPhone ? (
+          <Row k={t("رقم الهاتف")} v={st.parentPhone ? (
             <a className="text-blue-800 underline" dir="ltr" target="_blank" href={whatsappLink(st.parentPhone)}>{st.parentPhone}</a>
           ) : "—"} />
-          <Row k={t("هاتف الطالب")} v={st.phone ? <a className="text-blue-800 underline" dir="ltr" target="_blank" href={whatsappLink(st.phone)}>{st.phone}</a> : "—"} />
           <Row k={t("البريد الإلكتروني")} v={st.email ? <a className="text-blue-800 underline break-all" dir="ltr" href={`mailto:${st.email}`}>{st.email}</a> : "—"} />
           <Row k={t("ينتهي الاشتراك")} v={st.exempt ? t("معفى") : date(st.expiresAt)} />
           {st.expiresAt && !st.exempt && s.graceDays > 0 && <Row k={t("آخر يوم في السماح")} v={date(addDays(st.expiresAt, s.graceDays))} />}
@@ -176,7 +175,7 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
             <input name="fullName" defaultValue={st.fullName} className="input" required />
             <GradeGroupFields grades={grades.map((g) => ({ id: g.id, name: t(g.name) }))} groups={allGroups} grade={st.grade} group={st.groupId}
               labels={{ grade: t("الصف"), group: t("المجموعة"), none: t("بدون مجموعة"), empty: t("لا توجد مجموعات لهذا الصف") }} />
-            <label className="label">{t("رقم ولي الأمر")}</label>
+            <label className="label">{t("رقم الهاتف")}</label>
             <input name="parentPhone" defaultValue={st.parentPhone ?? ""} className="input" dir="ltr" />
             <SubmitButton className="btn-light">{t("حفظ")}</SubmitButton>
           </form>

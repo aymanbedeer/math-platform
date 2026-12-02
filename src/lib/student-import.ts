@@ -110,7 +110,7 @@ export async function checkRows(rows: ImportRow[], t: T): Promise<CheckedRow[]> 
     if (r.password.length > 100) errors.push(t("كلمة المرور طويلة جدًا"));
 
     const parentPhone = cleanPhone(r.parentPhone);
-    if (parentPhone === null) errors.push(t("رقم ولي الأمر غير صحيح"));
+    if (parentPhone === null) errors.push(t("رقم الهاتف غير صحيح"));
     const phone = cleanPhone(r.phone);
     if (phone === null) errors.push(t("رقم الطالب غير صحيح"));
 

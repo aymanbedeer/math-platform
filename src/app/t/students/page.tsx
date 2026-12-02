@@ -55,7 +55,7 @@ export default async function Students({ searchParams }: { searchParams: Promise
       <div className="card overflow-x-auto p-0">
         <table className="tbl">
           <thead>
-            <tr><th className="w-8"></th><th>{t("الاسم")}</th><th>{t("الصف")}</th><th>{t("المجموعة")}</th><th>{t("رقم ولي الأمر")}</th><th>{t("الحالة")}</th><th>{t("ينتهي")}</th><th>{t("آخر دفع")}</th><th></th></tr>
+            <tr><th className="w-8"></th><th>{t("الاسم")}</th><th>{t("الصف")}</th><th>{t("المجموعة")}</th><th>{t("رقم الهاتف")}</th><th>{t("الحالة")}</th><th>{t("ينتهي")}</th><th>{t("آخر دفع")}</th><th></th></tr>
           </thead>
           <tbody>
             {rows.map((r) => (

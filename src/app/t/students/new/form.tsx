@@ -32,7 +32,7 @@ export default function NewStudentForm({ fee, loginUrl, groups, grades }: { fee:
         <input name="fullName" className="input" required />
       </div>
       <div>
-        <label className="label">{t("رقم ولي الأمر")}</label>
+        <label className="label">{t("رقم الهاتف")}</label>
         <input name="parentPhone" className="input" dir="ltr" inputMode="tel" />
       </div>
       <div>
