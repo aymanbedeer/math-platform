@@ -24,7 +24,7 @@ export default async function StudentLayout({ children }: { children: React.Reac
   return (
     <div className="min-h-dvh pb-20 md:pb-0">
       <header className="sticky top-0 z-20 [@media(max-height:500px)]:static border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-3xl items-center gap-2 px-3 py-3 sm:gap-3 sm:px-4">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-800 text-white md:h-14 md:w-14 md:rounded-2xl"><LogoMark className="h-6 w-6 md:h-9 md:w-9" /></div>
           <div className="min-w-0 flex-1">
             <Brand name={settings.platformName} />
@@ -35,13 +35,14 @@ export default async function StudentLayout({ children }: { children: React.Reac
               <NavLink href="/">{t("الرئيسية")}</NavLink>
               <NavLink href="/lessons">{t("الدروس")}</NavLink>
               <NavLink href="/tasks">{t("المهام")}{due > 0 && <Count n={due} />}</NavLink>
-              <NavLink href="/account">{t("حسابي")}</NavLink>
             </nav>
           )}
-          {canViewPaid && <Link href="/account#photo" title={t("حسابي")} className="hidden rounded-full md:block"><Avatar user={user} /></Link>}
           <Bell href="/notifications" unread={unread} />
-          <LangSwitch />
-          <form action={logout}><button className="btn-light" aria-label={t("خروج")} title={t("خروج")}><svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 sm:hidden rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /></svg><span className="hidden sm:inline">{t("خروج")}</span></button></form>
+          {canViewPaid
+            ? <Link href="/account" className="btn-light p-1 sm:pe-3" title={t("حسابي")}><Avatar user={user} className="h-7 w-7 text-xs" /><span className="hidden sm:inline">{t("حسابي")}</span></Link>
+            : <Avatar user={user} className="h-9 w-9 text-sm" />}
+          <LangSwitch className="btn-light px-2.5 sm:px-4" />
+          <form action={logout}><button className="btn-light px-2.5 sm:px-4" aria-label={t("خروج")} title={t("خروج")}><svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 sm:hidden rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /></svg><span className="hidden sm:inline">{t("خروج")}</span></button></form>
         </div>
       </header>
       <main className="mx-auto max-w-3xl space-y-5 px-4 py-5">{children}</main>
