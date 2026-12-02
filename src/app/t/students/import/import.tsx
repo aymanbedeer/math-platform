@@ -224,7 +224,7 @@ export default function ImportStudents({ grades, loginUrl, fee, platform }: { gr
               <thead>
                 <tr>
                   <th>{t("السطر")}</th><th>{t("اسم الطالب")}</th><th>{t("الصف")}</th><th>{t("المجموعة")}</th>
-                  <th>{t("رقم ولي الأمر")}</th><th>{t("اسم المستخدم")}</th><th>{t("الأشهر")}</th><th>{t("الحالة")}</th>
+                  <th>{t("رقم الهاتف")}</th><th>{t("اسم المستخدم")}</th><th>{t("الأشهر")}</th><th>{t("الحالة")}</th>
                 </tr>
               </thead>
               <tbody>
