@@ -140,7 +140,8 @@ export const lessonViews = pgTable("lesson_views", {
 
 export const announcements = pgTable("announcements", {
   id: serial("id").primaryKey(),
-  grade: integer("grade"), // null = all grades
+  grade: integer("grade"), // null = all grades (only old announcements; new ones always name a grade)
+  groupId: integer("group_id").references(() => groups.id, { onDelete: "cascade" }), // null = every group of the grade
   body: text("body").notNull(),
   active: boolean("active").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

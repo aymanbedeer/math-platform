@@ -369,6 +369,7 @@ export const EN: Record<string, string> = {
   "محاولة دخول من جهاز آخر (مُنعت)": "Sign-in from another device (blocked)",
   "لا توجد مجموعات لهذا الصف": "No groups for this grade",
   "اختر الصف": "Choose a grade",
+  "اختر الصف أولًا": "Choose a grade first",
   "المجموعة {name} موجودة بالفعل في هذا الصف": "Group {name} already exists in this grade",
   "كل صف له دروسه الخاصة، والطالب يرى دروس صفّه فقط. المجموعات داخل كل صف للتنظيم، مثل مواعيد الحصص.": "Each grade has its own lessons; students see only their grade's lessons. Groups inside each grade are for organizing, e.g. class times.",
   "حذف {name} ومجموعاته؟": "Delete {name} and its groups?",

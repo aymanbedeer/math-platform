@@ -1,0 +1,2 @@
+ALTER TABLE "announcements" ADD COLUMN "group_id" integer;--> statement-breakpoint
+ALTER TABLE "announcements" ADD CONSTRAINT "announcements_group_id_groups_id_fk" FOREIGN KEY ("group_id") REFERENCES "public"."groups"("id") ON DELETE cascade ON UPDATE no action;
