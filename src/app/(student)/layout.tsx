@@ -23,7 +23,7 @@ export default async function StudentLayout({ children }: { children: React.Reac
   };
   const [due, unread] = await Promise.all([dueCount(), unreadCount(user.id)]);
   return (
-    <div className="min-h-dvh pb-20 md:pb-0">
+    <div className="min-h-dvh">
       <header className="sticky top-0 z-20 [@media(max-height:500px)]:static border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-800 text-white md:h-14 md:w-14 md:rounded-2xl"><LogoMark className="h-6 w-6 md:h-9 md:w-9" /></div>
@@ -44,16 +44,16 @@ export default async function StudentLayout({ children }: { children: React.Reac
           <LangSwitch />
           <form action={logout}><button className="btn-light" aria-label={t("خروج")} title={t("خروج")}><svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 sm:hidden rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /></svg><span className="hidden sm:inline">{t("خروج")}</span></button></form>
         </div>
+        {canViewPaid && (
+          <nav className="grid grid-cols-4 border-t border-slate-200 bg-white md:hidden">
+            <TabLink href="/" icon="⌂">{t("الرئيسية")}</TabLink>
+            <TabLink href="/lessons" icon="▤">{t("الدروس")}</TabLink>
+            <TabLink href="/tasks" icon="✎" count={due}>{t("المهام")}</TabLink>
+            <TabLink href="/account" icon={<Avatar user={user} className="h-[1.125rem] w-[1.125rem] text-[10px]" />}>{t("حسابي")}</TabLink>
+          </nav>
+        )}
       </header>
       <main className="mx-auto max-w-3xl space-y-5 px-4 py-5">{children}</main>
-      {canViewPaid && (
-        <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-slate-200 bg-white md:hidden">
-          <BottomLink href="/" icon="⌂">{t("الرئيسية")}</BottomLink>
-          <BottomLink href="/lessons" icon="▤">{t("الدروس")}</BottomLink>
-          <BottomLink href="/tasks" icon="✎" count={due}>{t("المهام")}</BottomLink>
-          <BottomLink href="/account" icon={<Avatar user={user} className="h-[1.125rem] w-[1.125rem] text-[10px]" />}>{t("حسابي")}</BottomLink>
-        </nav>
-      )}
     </div>
   );
 }
@@ -64,7 +64,7 @@ function NavLink({ href, children }: { href: string; children: React.ReactNode }
 function Count({ n }: { n: number }) {
   return <span className="ms-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-bold text-white">{n}</span>;
 }
-function BottomLink({ href, icon, count = 0, children }: { href: string; icon: React.ReactNode; count?: number; children: React.ReactNode }) {
+function TabLink({ href, icon, count = 0, children }: { href: string; icon: React.ReactNode; count?: number; children: React.ReactNode }) {
   return (
     <ActiveLink href={href} className="relative flex flex-col items-center py-2 text-xs" activeClassName="bg-blue-800 font-bold text-white" idleClassName="font-medium text-slate-700">
       <span className="text-lg leading-none">{icon}</span>{children}
