@@ -1,4 +1,5 @@
 import LogoMark from "@/components/logo";
+import Link from "next/link";
 import ActiveLink from "@/components/active-link";
 import { requireStudent } from "@/lib/auth";
 import { logout } from "@/app/actions/auth";
