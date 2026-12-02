@@ -17,7 +17,13 @@ export default async function Home() {
   if (cur.user.role === "teacher") redirect("/t");
   const { user, status, settings: s, canViewPaid } = await requireStudent();
   const newsQuery = () => db.select().from(schema.announcements)
-    .where(and(eq(schema.announcements.active, true), or(isNull(schema.announcements.grade), eq(schema.announcements.grade, user.grade ?? 0))))
+    .where(and(eq(schema.announcements.active, true), or(
+      isNull(schema.announcements.grade), // old announcements to everyone
+      and(
+        eq(schema.announcements.grade, user.grade ?? 0),
+        or(isNull(schema.announcements.groupId), eq(schema.announcements.groupId, user.groupId ?? 0)),
+      ),
+    )))
     .orderBy(desc(schema.announcements.createdAt)).limit(5);
   const tasksQuery = async () => {
     const tasks = await tasksForStudent(user);

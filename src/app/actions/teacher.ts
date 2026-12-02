@@ -422,10 +422,18 @@ export async function createAnnouncement(f: FormData) {
   await requireTeacher();
   const body = str(f, "body");
   if (!body) return;
-  const g = int(f, "grade");
-  const grade = (await gradeIds()).includes(g) ? g : null;
-  await db.insert(schema.announcements).values({ body, grade });
-  await notifyStudents({ gradeId: grade }, "announcement", { text: body.length > 160 ? body.slice(0, 157) + "…" : body }, "/");
+  // A grade is required; the group is optional (empty = every group of that grade).
+  const grade = int(f, "grade");
+  if (!(await gradeIds()).includes(grade)) return;
+  let groupId: number | null = int(f, "group") || null;
+  if (groupId) {
+    const [g] = await db.select({ id: schema.groups.id }).from(schema.groups)
+      .where(and(eq(schema.groups.id, groupId), eq(schema.groups.gradeId, grade)));
+    if (!g) return;
+    groupId = g.id;
+  }
+  await db.insert(schema.announcements).values({ body, grade, groupId });
+  await notifyStudents({ gradeId: grade, groupId }, "announcement", { text: body.length > 160 ? body.slice(0, 157) + "…" : body }, "/");
   revalidatePath("/t/announcements");
 }
 
