@@ -56,13 +56,13 @@ export default async function Students({ searchParams }: { searchParams: Promise
       <div className="card overflow-x-auto p-0">
         <table className="tbl">
           <thead>
-            <tr><th className="w-8"></th><th>{t("الاسم")}</th><th>{t("الصف")}</th><th>{t("المجموعة")}</th><th>{t("رقم الهاتف")}</th><th>{t("الحالة")}</th><th>{t("ينتهي")}</th><th>{t("آخر دفع")}</th><th></th></tr>
+            <tr><th className="w-8"></th><th className="min-w-44 sm:min-w-60">{t("الاسم")}</th><th>{t("الصف")}</th><th>{t("المجموعة")}</th><th>{t("رقم الهاتف")}</th><th>{t("الحالة")}</th><th>{t("ينتهي")}</th><th>{t("آخر دفع")}</th></tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} className="hover:bg-slate-50">
                 <td><input type="checkbox" name="ids" value={r.id} className="h-4 w-4" aria-label={r.fullName} /></td>
-                <td>
+                <td className="min-w-44 sm:min-w-60">
                   <div className="flex items-center gap-2">
                     <Avatar user={r} />
                     <div className="min-w-0">
@@ -81,10 +81,9 @@ export default async function Students({ searchParams }: { searchParams: Promise
                 </td>
                 <td className="whitespace-nowrap">{r.exempt ? "—" : date(r.expiresAt)}</td>
                 <td className="whitespace-nowrap">{date(r.lastPayment)}</td>
-                <td><Link href={`/t/students/${r.id}#pay`} className="btn-light whitespace-nowrap">{t("تسجيل دفع")}</Link></td>
               </tr>
             ))}
-            {!rows.length && <tr><td colSpan={9} className="py-8 text-center text-slate-500">{t("لا يوجد طلاب")}</td></tr>}
+            {!rows.length && <tr><td colSpan={8} className="py-8 text-center text-slate-500">{t("لا يوجد طلاب")}</td></tr>}
           </tbody>
         </table>
       </div>
