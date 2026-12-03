@@ -29,11 +29,6 @@ export function Stat({ label, value, tone = "slate" }: { label: string; value: R
   );
 }
 
-export function whatsappLink(phone: string, text?: string) {
-  let p = phone.replace(/[^\d]/g, "");
-  if (p.startsWith("00")) p = p.slice(2);
-  else if (p.startsWith("0")) p = "20" + p.slice(1); // assumes Egyptian local numbers; edit if needed
-  return `https://wa.me/${p}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
-}
+export { whatsappLink, whatsappNumber } from "@/lib/whatsapp";
 
 

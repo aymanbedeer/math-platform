@@ -14,7 +14,7 @@ import { getI18n } from "@/i18n/server";
 import { checkRows } from "@/lib/student-import";
 import { sanitizeRows, type ImportRow } from "@/lib/import-columns";
 
-export type CredState = { error?: string; username?: string; password?: string; name?: string } | undefined;
+export type CredState = { error?: string; username?: string; password?: string; name?: string; phone?: string | null } | undefined;
 export type MsgState = { error?: string; ok?: string } | undefined;
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -70,7 +70,7 @@ export async function createStudent(_: CredState, f: FormData): Promise<CredStat
   const months = int(f, "months");
   if (months > 0) await recordPaymentFor(st.id, int(f, "amount"), months, str(f, "method") === "transfer" ? "transfer" : "cash", "");
   revalidatePath("/t", "layout");
-  return { username, password, name: fullName };
+  return { username, password, name: fullName, phone: st.parentPhone };
 }
 
 export async function updateStudent(id: number, f: FormData) {
@@ -196,7 +196,7 @@ export async function resetPassword(id: number): Promise<CredState> {
   await db.update(schema.passwordRequests).set({ handled: true }).where(eq(schema.passwordRequests.username, st.username));
   await log(id, "password_reset");
   revalidatePath("/t", "layout");
-  return { username: st.username, password, name: st.fullName };
+  return { username: st.username, password, name: st.fullName, phone: st.parentPhone };
 }
 
 export async function endSessions(id: number) {

@@ -16,7 +16,7 @@ export default function NewStudentForm({ fee, loginUrl, groups, grades }: { fee:
     return (
       <div className="card space-y-4">
         <p className="font-semibold">{t("تمت إضافة")} {state.name} ✓</p>
-        <Credentials name={state.name} username={state.username} password={state.password} loginUrl={loginUrl} />
+        <Credentials name={state.name} username={state.username} password={state.password} loginUrl={loginUrl} phone={state.phone} />
         <div className="flex gap-2">
           <button type="button" onClick={() => window.location.reload()} className="btn-primary">{t("إضافة طالب آخر")}</button>
           <Link href="/t/students" className="btn-light">{t("قائمة الطلاب")}</Link>

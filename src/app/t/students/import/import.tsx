@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { useI18n } from "@/i18n/client";
 import { CopyButton } from "@/components/client";
+import { WhatsAppSend, credentialsText } from "@/components/credentials";
 import { checkStudentImport, importStudents, type ImportCheck } from "@/app/actions/teacher";
 import { IMPORT_COLUMNS, MAX_IMPORT_ROWS, gridToRows, type ImportRow } from "@/lib/import-columns";
 import { readSheet, saveBlob, writeXlsx } from "@/lib/sheet";
@@ -118,8 +119,9 @@ export default function ImportStudents({ grades, loginUrl, fee, platform }: { gr
     }]), "student-logins.xlsx");
   }
 
-  const allText = (created ?? []).map((r) => t("بيانات دخول {name} على المنصة:\nالرابط: {url}\nاسم المستخدم: {username}\nكلمة المرور: {password}",
-    { name: r.fullName, url: loginUrl, username: r.username, password: r.password })).join("\n\n");
+  const msg = (r: { fullName: string; username: string; password: string }) =>
+    credentialsText(t, { name: r.fullName, username: r.username, password: r.password, loginUrl });
+  const allText = (created ?? []).map(msg).join("\n\n");
 
   // ---------- Result ----------
   if (created) {
@@ -137,12 +139,13 @@ export default function ImportStudents({ grades, loginUrl, fee, platform }: { gr
             </div>
             <div className="overflow-x-auto">
               <table className="tbl">
-                <thead><tr><th>{t("اسم الطالب")}</th><th>{t("الصف")}</th><th>{t("المجموعة")}</th><th>{t("اسم المستخدم")}</th><th>{t("كلمة المرور")}</th></tr></thead>
+                <thead><tr><th>{t("اسم الطالب")}</th><th>{t("الصف")}</th><th>{t("المجموعة")}</th><th>{t("اسم المستخدم")}</th><th>{t("كلمة المرور")}</th><th className="print:hidden">{t("واتساب")}</th></tr></thead>
                 <tbody>
                   {created.map((r) => (
                     <tr key={r.line}>
                       <td className="font-semibold">{r.fullName}</td><td>{r.grade}</td><td>{r.group || "—"}</td>
                       <td dir="ltr" className="text-end font-mono">{r.username}</td><td dir="ltr" className="text-end font-mono">{r.password}</td>
+                      <td className="print:hidden">{r.parentPhone ? <WhatsAppSend small phone={r.parentPhone} text={msg(r)} /> : <span className="muted">{t("لا يوجد رقم")}</span>}</td>
                     </tr>
                   ))}
                 </tbody>
