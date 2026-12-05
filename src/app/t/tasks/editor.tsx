@@ -4,7 +4,7 @@ import { useI18n } from "@/i18n/client";
 import type { TaskMsg } from "@/app/actions/tasks";
 import { KIND_LABEL, type Kind } from "@/lib/task-kinds";
 
-export type EditorQuestion = { kind: Kind; prompt: string; options: string[]; correct: (number | string)[]; points: number };
+export type EditorQuestion = { id?: number; kind: Kind; prompt: string; options: string[]; correct: (number | string)[]; points: number };
 export type EditorTask = {
   title: string; instructions: string; gradeId: number; groupId: number | null; dueAt: string | null;
   allowLate: boolean; showAnswers: boolean; published: boolean; questions: EditorQuestion[];
@@ -86,7 +86,7 @@ export default function TaskEditor({ initial, grades, groups, locked, action }: 
         </div>
       </section>
 
-      {locked && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">{t("سلّم بعض الطلاب هذه المهمة، لذلك لا يمكن تغيير الأسئلة. يمكنك تعديل العنوان والموعد والتعليمات.")}</p>}
+      {locked && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">{t("سلّم بعض الطلاب هذه المهمة، لذلك لا يمكن تغيير الأسئلة. يمكنك تعديل العنوان والموعد والتعليمات والإجابات الصحيحة، وعندها تُعاد درجات الإجابات المصححة تلقائيًا.")}</p>}
 
       {task.questions.map((q, i) => (
         <section key={i} className="card space-y-3">
@@ -105,36 +105,52 @@ export default function TaskEditor({ initial, grades, groups, locked, action }: 
 
           {(q.kind === "single" || q.kind === "multi") && (
             <div className="space-y-2">
-              <p className="muted text-xs">{q.kind === "single" ? t("اختر الإجابة الصحيحة بالدائرة.") : t("علّم كل الإجابات الصحيحة.")}</p>
-              {q.options.map((o, k) => (
-                <div key={k} className="flex items-center gap-2">
-                  <input type={q.kind === "single" ? "radio" : "checkbox"} className="h-4 w-4" disabled={locked}
-                    checked={q.correct.includes(k)} aria-label={t("صحيحة")}
-                    onChange={(e) => setQ(i, { correct: q.kind === "single" ? [k] : e.target.checked ? [...q.correct, k] : q.correct.filter((c) => c !== k) })} />
-                  <input className="input flex-1" value={o} disabled={locked} placeholder={t("اختيار {n}", { n: k + 1 })}
-                    onChange={(e) => setQ(i, { options: q.options.map((x, m) => (m === k ? e.target.value : x)) })} />
-                  {!locked && q.options.length > 2 && (
-                    <button type="button" className="btn-light px-2" aria-label={t("حذف")} onClick={() => setQ(i, {
-                      options: q.options.filter((_, m) => m !== k),
-                      correct: q.correct.filter((c) => c !== k).map((c) => (Number(c) > k ? Number(c) - 1 : c)),
-                    })}>×</button>
-                  )}
-                </div>
-              ))}
+              <p className={`text-xs font-semibold ${q.correct.length ? "text-slate-500" : "text-amber-700"}`}>
+                {q.kind === "single" ? t("اضغط «صحيحة؟» بجانب الإجابة الصحيحة.") : t("اضغط «صحيحة؟» بجانب كل إجابة صحيحة.")}
+              </p>
+              {q.options.map((o, k) => {
+                const right = q.correct.map(Number).includes(k);
+                return (
+                  <div key={k} className={`flex items-center gap-2 rounded-xl border-2 p-1.5 ${right ? "border-emerald-400 bg-emerald-50" : "border-transparent"}`}>
+                    <button type="button" aria-pressed={right}
+                      className={`shrink-0 rounded-lg border px-2.5 py-1.5 text-xs font-semibold ${right
+                        ? "border-emerald-600 bg-emerald-600 text-white"
+                        : "border-slate-300 bg-white text-slate-500 hover:border-emerald-500 hover:text-emerald-700"}`}
+                      onClick={() => setQ(i, { correct: q.kind === "single" ? [k] : right ? q.correct.filter((c) => Number(c) !== k) : [...q.correct, k] })}>
+                      {right ? `✓ ${t("صحيحة")}` : t("صحيحة؟")}
+                    </button>
+                    <input className="input min-w-0 flex-1" value={o} disabled={locked} placeholder={t("اختيار {n}", { n: k + 1 })}
+                      onChange={(e) => setQ(i, { options: q.options.map((x, m) => (m === k ? e.target.value : x)) })} />
+                    {!locked && q.options.length > 2 && (
+                      <button type="button" className="btn-light px-2" aria-label={t("حذف")} onClick={() => setQ(i, {
+                        options: q.options.filter((_, m) => m !== k),
+                        correct: q.correct.filter((c) => Number(c) !== k).map((c) => (Number(c) > k ? Number(c) - 1 : c)),
+                      })}>×</button>
+                    )}
+                  </div>
+                );
+              })}
               {!locked && q.options.length < 10 && <button type="button" className="btn-light" onClick={() => setQ(i, { options: [...q.options, ""] })}>{t("+ اختيار")}</button>}
             </div>
           )}
           {q.kind === "truefalse" && (
-            <div className="flex gap-4 text-sm">
+            <div className="flex flex-wrap items-center gap-2 text-sm">
               <span className="muted">{t("الإجابة الصحيحة:")}</span>
-              <label className="flex items-center gap-1"><input type="radio" disabled={locked} checked={q.correct[0] === 1} onChange={() => setQ(i, { correct: [1] })} />{t("صح")}</label>
-              <label className="flex items-center gap-1"><input type="radio" disabled={locked} checked={q.correct[0] === 0} onChange={() => setQ(i, { correct: [0] })} />{t("خطأ")}</label>
+              {[1, 0].map((v) => {
+                const on = Number(q.correct[0]) === v;
+                return (
+                  <button key={v} type="button" aria-pressed={on} onClick={() => setQ(i, { correct: [v] })}
+                    className={`rounded-lg border px-4 py-1.5 font-semibold ${on ? "border-emerald-600 bg-emerald-600 text-white" : "border-slate-300 bg-white text-slate-600"}`}>
+                    {on && "✓ "}{v === 1 ? t("صح") : t("خطأ")}
+                  </button>
+                );
+              })}
             </div>
           )}
           {q.kind === "short" && (
             <div>
               <label className="label">{t("الإجابات المقبولة (اختياري، واحدة في كل سطر)")}</label>
-              <textarea className="input min-h-14" disabled={locked} value={q.correct.join("\n")}
+              <textarea className="input min-h-14" value={q.correct.join("\n")}
                 onChange={(e) => setQ(i, { correct: e.target.value.split("\n") })} />
               <p className="muted mt-1 text-xs">{t("إذا كتبتها تُصحَّح تلقائيًا، وإلا تصححها أنت.")}</p>
             </div>
