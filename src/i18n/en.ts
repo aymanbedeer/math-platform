@@ -1,6 +1,14 @@
 // English for every Arabic interface string. The Arabic text is the key.
 // Placeholders like {name} are filled in by t(). A missing key falls back to Arabic.
 export const EN: Record<string, string> = {
+  // Sending login details on WhatsApp
+  "إرسال عبر واتساب": "Send on WhatsApp",
+  "إرسال بيانات الدخول عبر واتساب": "Send login on WhatsApp",
+  "تُرسل إلى رقم الهاتف المسجّل:": "Goes to the registered phone number:",
+  "لا يوجد رقم هاتف مسجّل لهذا الطالب، ستختار جهة الاتصال داخل واتساب.": "No phone number is registered for this student. You will pick the contact in WhatsApp.",
+  "كلمة المرور الحالية محفوظة بشكل مشفّر ولا يمكن عرضها، لذلك ستُولَّد كلمة مرور جديدة ويخرج الطالب من كل الأجهزة، ثم ترسلها له عبر واتساب. متابعة؟": "The current password is stored encrypted and can't be shown, so a new password will be generated and the student signed out of all devices. Then you send it on WhatsApp. Continue?",
+  "واتساب": "WhatsApp",
+  "لا يوجد رقم": "No number",
   // Labels shared across the app
   "الأستاذ": "Teacher",
   "الصف العاشر": "Grade 10",
