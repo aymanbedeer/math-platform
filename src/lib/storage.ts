@@ -5,13 +5,39 @@ import { randomHex } from "./crypto";
 const driver = process.env.STORAGE_DRIVER || "local";
 
 function supa(path: string) {
-  const base = process.env.SUPABASE_URL!.replace(/\/$/, "");
-  const bucket = process.env.SUPABASE_BUCKET || "lesson-files";
-  return `${base}/storage/v1/object/${bucket}/${path}`;
+  const base = process.env.SUPABASE_URL!.trim().replace(/\/$/, "");
+  return `${base}/storage/v1/object/${bucketName()}/${path}`;
 }
-function supaHeaders(extra: Record<string, string> = {}) {
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-  return { Authorization: `Bearer ${key}`, apikey: key, ...extra };
+function supaHeaders(extra: Record<string, string> = {}): Record<string, string> {
+  const key = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+  // Legacy service_role keys are JWTs ("eyJ...") and go in both headers. New
+  // secret keys ("sb_secret_...") are not JWTs: Storage rejects them in the
+  // Authorization header, so they are sent in apikey only.
+  if (key.startsWith("eyJ")) return { Authorization: `Bearer ${key}`, apikey: key, ...extra };
+  return { apikey: key, ...extra };
+}
+
+function bucketName() {
+  return (process.env.SUPABASE_BUCKET || "lesson-files").trim();
+}
+
+// The bucket is created automatically (private) when it is missing, e.g. after
+// moving to a new Supabase project.
+let bucketChecked = false;
+async function ensureBucket() {
+  if (bucketChecked) return;
+  const base = process.env.SUPABASE_URL!.trim().replace(/\/$/, "");
+  const name = bucketName();
+  const r = await fetch(`${base}/storage/v1/bucket`, {
+    method: "POST",
+    headers: supaHeaders({ "Content-Type": "application/json" }),
+    body: JSON.stringify({ id: name, name, public: false }),
+  });
+  if (r.ok || /already exists|Duplicate/i.test(await r.text())) bucketChecked = true;
+}
+
+function isMissingBucket(status: number, body: string) {
+  return (status === 404 || status === 400) && /bucket not found/i.test(body);
 }
 
 export function newKey(ext: string) {
@@ -20,12 +46,21 @@ export function newKey(ext: string) {
 
 export async function putFile(key: string, data: ArrayBuffer, contentType: string) {
   if (driver === "supabase") {
-    const r = await fetch(supa(key), {
+    const send = () => fetch(supa(key), {
       method: "POST",
       headers: supaHeaders({ "Content-Type": contentType, "x-upsert": "true" }),
       body: data,
     });
-    if (!r.ok) throw new Error(`Upload failed: ${r.status} ${await r.text()}`);
+    let r = await send();
+    if (!r.ok) {
+      let body = await r.text();
+      if (isMissingBucket(r.status, body)) {
+        await ensureBucket();
+        r = await send();
+        body = r.ok ? "" : await r.text();
+      }
+      if (!r.ok) throw new Error(`Storage ${r.status}: ${body.slice(0, 200)}`);
+    }
     return;
   }
   const fs = await import("node:fs/promises");
@@ -69,14 +104,22 @@ export function usesDirectUpload() {
 }
 
 export async function signedUploadUrl(key: string): Promise<string> {
-  const base = process.env.SUPABASE_URL!.replace(/\/$/, "");
-  const bucket = process.env.SUPABASE_BUCKET || "lesson-files";
-  const r = await fetch(`${base}/storage/v1/object/upload/sign/${bucket}/${key}`, {
+  const base = process.env.SUPABASE_URL!.trim().replace(/\/$/, "");
+  const sign = () => fetch(`${base}/storage/v1/object/upload/sign/${bucketName()}/${key}`, {
     method: "POST",
     headers: supaHeaders({ "Content-Type": "application/json" }),
     body: "{}",
   });
-  if (!r.ok) throw new Error(`Storage ${r.status}: ${(await r.text()).slice(0, 200)}`);
+  let r = await sign();
+  if (!r.ok) {
+    let body = await r.text();
+    if (isMissingBucket(r.status, body)) {
+      await ensureBucket();
+      r = await sign();
+      body = r.ok ? "" : await r.text();
+    }
+    if (!r.ok) throw new Error(`Storage ${r.status}: ${body.slice(0, 200)}`);
+  }
   const { url } = (await r.json()) as { url: string };
   return `${base}/storage/v1${url}`;
 }

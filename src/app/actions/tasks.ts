@@ -185,7 +185,7 @@ export async function submitTask(taskId: number, _: TaskMsg, f: FormData): Promi
         await putFile(key, await file.arrayBuffer(), file.type || "application/octet-stream");
       } catch (e) {
         console.error("submitTask upload", e);
-        return { error: t("تعذّر رفع الملف: {reason}", { reason: file.name }) };
+        return { error: t("تعذّر رفع الملف: {reason}", { reason: `${file.name} (${e instanceof Error ? e.message : String(e)})` }) };
       }
       out.push({ key, name: file.name.slice(0, 200), mime: file.type || "application/octet-stream", size: file.size });
     }

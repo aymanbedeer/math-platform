@@ -221,7 +221,12 @@ export async function setAvatar(form: FormData): Promise<FormState> {
   const type = imageType(new Uint8Array(data.slice(0, 16)));
   if (!type) return { error: t("الملف ليس صورة صالحة") };
   const key = `avatars/${cur.user.id}-${randomHex(8)}.${type.split("/")[1]}`;
-  await putFile(key, data, type);
+  try {
+    await putFile(key, data, type);
+  } catch (e) {
+    console.error("setAvatar", e);
+    return { error: t("تعذّر رفع الملف: {reason}", { reason: e instanceof Error ? e.message : String(e) }) };
+  }
   await db.update(schema.users).set({ avatarKey: key }).where(eq(schema.users.id, cur.user.id));
   if (cur.user.avatarKey) await deleteFile(cur.user.avatarKey).catch(() => {});
   revalidatePath("/", "layout");
