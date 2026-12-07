@@ -33,14 +33,14 @@ export default async function TeacherLayout({ children }: { children: React.Reac
   return (
     <div className="min-h-dvh">
       <header className="sticky top-0 z-20 [@media(max-height:500px)]:static border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3 sm:gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-800 text-white md:h-14 md:w-14 md:rounded-2xl"><LogoMark className="h-6 w-6 md:h-9 md:w-9" /></div>
           <div className="min-w-0 flex-1">
             <Brand name={s.platformName} />
             <div className="text-xs font-semibold text-blue-800">{me.fullName}</div>
           </div>
           <Bell href="/t/notifications" unread={unread} />
-          <Link href="/t/profile" className="btn-light py-1 ps-1" title={t("ملفي الشخصي")}><Avatar user={me} className="h-7 w-7 text-xs" /><span className="hidden sm:inline">{t("ملفي الشخصي")}</span></Link>
+          <Link href="/t/profile" className="flex shrink-0 items-center rounded-full sm:btn-light sm:py-1 sm:ps-1" title={t("ملفي الشخصي")}><Avatar user={me} className="h-9 w-9 text-sm sm:h-7 sm:w-7 sm:text-xs" /><span className="hidden sm:inline">{t("ملفي الشخصي")}</span></Link>
           <LangSwitch />
           <form action={logout}><button className="btn-light" aria-label={t("خروج")} title={t("خروج")}><svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 sm:hidden rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /></svg><span className="hidden sm:inline">{t("خروج")}</span></button></form>
         </div>

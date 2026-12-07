@@ -20,7 +20,7 @@ export default function Brand({ name, stacked = false, className = "" }: { name:
   }
   return (
     <span className={`flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-1.5 leading-tight ${className}`}>
-      <span className="whitespace-nowrap text-base font-bold text-blue-900 sm:text-lg">{main}</span>{" "}
+      <span className="min-w-0 text-base font-bold text-blue-900 sm:text-lg">{main}</span>{" "}
       {tagline && <span className="whitespace-nowrap text-[11px] font-medium text-slate-500 sm:text-xs">{tagline}</span>}
     </span>
   );
