@@ -50,7 +50,7 @@ export default async function StudentLayout({ children }: { children: React.Reac
             <TabLink href="/" icon="⌂">{t("الرئيسية")}</TabLink>
             <TabLink href="/lessons" icon="▤">{t("الدروس")}</TabLink>
             <TabLink href="/tasks" icon="✎" count={due}>{t("المهام")}</TabLink>
-            <TabLink href="/account" icon={<Avatar user={user} className="h-[1.125rem] w-[1.125rem] text-[10px]" />}>{t("حسابي")}</TabLink>
+            <TabLink href="/account" icon={<Avatar user={user} className="h-7 w-7 text-xs" />}>{t("حسابي")}</TabLink>
           </nav>
         )}
       </header>
@@ -68,7 +68,7 @@ function Count({ n }: { n: number }) {
 function TabLink({ href, icon, count = 0, children }: { href: string; icon: React.ReactNode; count?: number; children: React.ReactNode }) {
   return (
     <ActiveLink href={href} className="relative flex flex-col items-center py-2 text-xs" activeClassName="bg-blue-800 font-bold text-white" idleClassName="font-medium text-slate-700">
-      <span className="text-lg leading-none">{icon}</span>{children}
+      <span className="flex h-7 items-center text-lg leading-none">{icon}</span>{children}
       {count > 0 && <span className="absolute end-[22%] top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">{count}</span>}
     </ActiveLink>
   );
