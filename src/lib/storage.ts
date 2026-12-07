@@ -36,6 +36,14 @@ async function ensureBucket() {
   if (r.ok || /already exists|Duplicate/i.test(await r.text())) bucketChecked = true;
 }
 
+// Clear hint for the most common setup mistake: a key from another project.
+function storageError(status: number, body: string) {
+  const hint = status === 401 || status === 403
+    ? " (SUPABASE_SERVICE_ROLE_KEY in Netlify must be the secret key of the same Supabase project as SUPABASE_URL)"
+    : "";
+  return new Error(`Storage ${status}: ${body.slice(0, 200)}${hint}`);
+}
+
 function isMissingBucket(status: number, body: string) {
   return (status === 404 || status === 400) && /bucket not found/i.test(body);
 }
@@ -59,7 +67,7 @@ export async function putFile(key: string, data: ArrayBuffer, contentType: strin
         r = await send();
         body = r.ok ? "" : await r.text();
       }
-      if (!r.ok) throw new Error(`Storage ${r.status}: ${body.slice(0, 200)}`);
+      if (!r.ok) throw storageError(r.status, body);
     }
     return;
   }
@@ -118,7 +126,7 @@ export async function signedUploadUrl(key: string): Promise<string> {
       r = await sign();
       body = r.ok ? "" : await r.text();
     }
-    if (!r.ok) throw new Error(`Storage ${r.status}: ${body.slice(0, 200)}`);
+    if (!r.ok) throw storageError(r.status, body);
   }
   const { url } = (await r.json()) as { url: string };
   return `${base}/storage/v1${url}`;
