@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, gt, isNull } from "drizzle-orm";
+import { and, asc, eq, gt, isNull } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { randomHex, sha256 } from "./crypto";
 
@@ -23,6 +23,20 @@ export async function recentResetCount(userId: number) {
     eq(schema.passwordResets.userId, userId),
     gt(schema.passwordResets.createdAt, new Date(Date.now() - 60 * 60_000)),
   ));
+}
+
+/** Seconds until the account may request another link (0 = now), counting the last hour's links. */
+export async function resetWaitSeconds(userId: number) {
+  const rows = await db.select({ at: schema.passwordResets.createdAt }).from(schema.passwordResets)
+    .where(and(eq(schema.passwordResets.userId, userId), gt(schema.passwordResets.createdAt, new Date(Date.now() - 60 * 60_000))))
+    .orderBy(asc(schema.passwordResets.createdAt));
+  if (rows.length < RESET_MAX_PER_HOUR) return 0;
+  return Math.max(1, Math.ceil((rows[rows.length - RESET_MAX_PER_HOUR].at.getTime() + 60 * 60_000 - Date.now()) / 1000));
+}
+
+/** Removes a link whose email could not be sent, so it does not count toward the hourly limit. */
+export async function deleteResetToken(token: string) {
+  await db.delete(schema.passwordResets).where(eq(schema.passwordResets.tokenHash, await sha256(token)));
 }
 
 /** The still-valid (unused, unexpired) reset row for a raw token, with its user. */

@@ -6,7 +6,7 @@ import { headers } from "next/headers";
 import { db, schema } from "@/db";
 import { bindDevice, createSession, destroySession, getCurrent, getSettings } from "@/lib/auth";
 import { mailConfigured, sendMail } from "@/lib/mail";
-import { createResetToken, findValidReset, recentResetCount, RESET_MAX_PER_HOUR, RESET_TTL_MINUTES, siteUrl } from "@/lib/password-reset";
+import { createResetToken, deleteResetToken, findValidReset, resetWaitSeconds, RESET_TTL_MINUTES, siteUrl } from "@/lib/password-reset";
 import { splitBrand } from "@/components/brand";
 import { whatsappLink } from "@/components/ui";
 import { hashPassword, randomHex, verifyPassword } from "@/lib/crypto";
@@ -56,7 +56,18 @@ export async function logout() {
   redirect("/login");
 }
 
-export type ForgotState = { error?: string; ok?: string; noEmail?: boolean; whatsapp?: string } | undefined;
+export type ForgotState = {
+  error?: string; ok?: string; noEmail?: boolean; whatsapp?: string;
+  /** What the user typed, so the page can offer "send again". */
+  id?: string;
+  /** Seconds the emailed link stays valid, for the countdown. */
+  validFor?: number;
+  /** Seconds before another link can be requested. */
+  waitFor?: number;
+} | undefined;
+
+/** Seconds before the "send again" button unlocks after a link is sent. */
+const RESEND_AFTER = 60;
 
 /** Teacher-side "forgot password" request (shown on the dashboard); one open request per username. */
 async function notifyTeacher(username: string) {
@@ -79,7 +90,7 @@ export async function requestPasswordReset(_: ForgotState, form: FormData): Prom
   const users = id.includes("@")
     ? (await db.select().from(schema.users).where(eq(sql`lower(${schema.users.email})`, id))).slice(0, 5)
     : await db.select().from(schema.users).where(eq(schema.users.username, id));
-  if (users.length === 0) return sent; // same answer as success, so accounts can't be probed by email
+  if (users.length === 0) return { ...sent, id, validFor: RESET_TTL_MINUTES * 60, waitFor: RESEND_AFTER }; // same answer as success, so accounts can't be probed by email
 
   const settings = await getSettings();
   const withEmail = users.filter((u) => u.email);
@@ -97,23 +108,32 @@ export async function requestPasswordReset(_: ForgotState, form: FormData): Prom
   const base = siteUrl(await headers());
   const { main } = splitBrand(settings.platformName);
   let failed = "";
+  let sentCount = 0;
+  let wait = 0;
   for (const u of withEmail) {
-    if ((await recentResetCount(u.id)) >= RESET_MAX_PER_HOUR) continue; // quietly limit repeated requests
-    const link = `${base}/reset/${await createResetToken(u.id)}`;
+    const w = await resetWaitSeconds(u.id);
+    if (w > 0) { wait = Math.max(wait, w); continue; } // limit repeated requests
+    const token = await createResetToken(u.id);
+    const link = `${base}/reset/${token}`;
     try {
       await sendMail({ to: u.email!, fromName: main, ...resetEmail({ t, lang, name: u.fullName, username: u.username, link, platform: settings.platformName }) });
+      sentCount++;
     } catch (e) {
       console.error("password reset email failed", e);
+      await deleteResetToken(token); // a failed send must not use up the hourly limit
       // Short technical code (e.g. EAUTH = Gmail refused the app password) to help the teacher fix the setup.
       const err = e as { code?: string; responseCode?: number };
       failed = [err.code, err.responseCode].filter(Boolean).join(" ") || "ERROR";
     }
   }
-  if (failed) {
+  if (failed && !sentCount) {
     await notifyTeacher(withEmail[0].username);
     return { noEmail: true, whatsapp: settings.whatsapp ? whatsappLink(settings.whatsapp) : undefined, error: `${t("تعذّر إرسال البريد الآن. أرسلنا طلبك للأستاذ، ويمكنك المحاولة مرة أخرى لاحقًا.")} (${failed})` };
   }
-  return sent;
+  if (!sentCount && wait) {
+    return { id, waitFor: wait, error: t("طلبت روابط كثيرة خلال ساعة. انتظر حتى ينتهي العدّاد ثم اطلب رابطًا جديدًا، أو استخدم آخر رابط وصلك.") };
+  }
+  return { ...sent, id, validFor: RESET_TTL_MINUTES * 60, waitFor: RESEND_AFTER };
 }
 
 function esc(s: string) {

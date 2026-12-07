@@ -246,6 +246,11 @@ export const EN: Record<string, string> = {
   "«{name}» أكبر من 20 ميجابايت": "“{name}” is larger than 20 MB",
   "تم رفع {n} ملف": "{n} file(s) uploaded",
   "تعذّر رفع الملف: {reason}": "Could not upload the file: {reason}",
+  "الرابط صالح لمدة": "Link valid for",
+  "انتهت صلاحية الرابط. اطلب رابطًا جديدًا.": "The link has expired. Request a new one.",
+  "إعادة الإرسال بعد": "Send again in",
+  "لم يصلني البريد، أرسل مرة أخرى": "Didn't get the email? Send again",
+  "طلبت روابط كثيرة خلال ساعة. انتظر حتى ينتهي العدّاد ثم اطلب رابطًا جديدًا، أو استخدم آخر رابط وصلك.": "You asked for several links in the last hour. Wait for the timer, then request a new one, or use the latest link you received.",
 
   // Announcements
   "مثال: حصة مراجعة يوم الخميس الساعة 7 مساءً": "Example: Review session on Thursday at 7 PM",
