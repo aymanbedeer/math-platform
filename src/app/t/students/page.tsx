@@ -55,20 +55,20 @@ export default async function Students({ searchParams }: { searchParams: Promise
       <div className="card overflow-x-auto p-0">
         <table className="tbl">
           <thead>
-            <tr><th className="w-8"></th><th className="min-w-44 sm:min-w-60">{t("الاسم")}</th><th>{t("الصف")}</th><th>{t("المجموعة")}</th><th>{t("رقم الهاتف")}</th><th>{t("الحالة")}</th><th>{t("ينتهي")}</th><th>{t("آخر دفع")}</th></tr>
+            <tr><th className="w-8"></th><th>{t("الاسم")}</th><th>{t("الصف")}</th><th>{t("المجموعة")}</th><th>{t("رقم الهاتف")}</th><th>{t("الحالة")}</th><th>{t("ينتهي")}</th><th>{t("آخر دفع")}</th></tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} className="hover:bg-slate-50">
                 <td><input type="checkbox" name="ids" value={r.id} className="h-4 w-4" aria-label={r.fullName} /></td>
-                <td className="min-w-44 sm:min-w-60">
+                <td className="whitespace-nowrap">
                   <Link href={`/t/students/${r.id}`} className="font-semibold text-blue-800 hover:underline">{r.fullName}</Link>
                   <div className="text-xs text-slate-400"><span dir="ltr">{r.username}</span></div>
                 </td>
                 <td className="whitespace-nowrap">{t(gradeLabel[r.grade ?? 0] ?? "—")}</td>
                 <td className="whitespace-nowrap">{r.groupId && groupName.has(r.groupId) ? <Link href={`/t/students?group=${r.groupId}`} className="badge bg-amber-100 text-amber-800 hover:underline">{groupName.get(r.groupId)}</Link> : <span className="text-slate-400">—</span>}</td>
                 <td dir="ltr" className="text-end">{r.parentPhone || "—"}</td>
-                <td>
+                <td className="whitespace-nowrap">
                   <StatusBadge status={r.status} />
                   {r.exempt && <span className="badge ms-1 bg-blue-100 text-blue-800">{t("معفى")}</span>}
                   {r.suspended && <span className="badge ms-1 bg-slate-200 text-slate-700">{t("موقوف يدويًا")}</span>}
