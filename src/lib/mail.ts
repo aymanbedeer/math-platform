@@ -20,7 +20,7 @@ function getTransport() {
       host: process.env.SMTP_HOST || "smtp.gmail.com",
       port,
       secure: port === 465,
-      auth: { user: process.env.SMTP_USER, pass: (process.env.SMTP_PASS || "").replace(/\s+/g, "") },
+      auth: { user: (process.env.SMTP_USER || "").trim(), pass: (process.env.SMTP_PASS || "").replace(/\s+/g, "") },
       connectionTimeout: 10_000,
       greetingTimeout: 10_000,
       socketTimeout: 15_000,
@@ -31,6 +31,6 @@ function getTransport() {
 
 export async function sendMail(msg: { to: string; subject: string; text: string; html: string; fromName?: string }) {
   const name = (process.env.MAIL_FROM_NAME || msg.fromName || "").replace(/["\r\n]/g, "");
-  const from = name ? `"${name}" <${process.env.SMTP_USER}>` : process.env.SMTP_USER!;
+  const from = name ? `"${name}" <${(process.env.SMTP_USER || "").trim()}>` : (process.env.SMTP_USER || "").trim();
   await getTransport().sendMail({ from, to: msg.to, subject: msg.subject, text: msg.text, html: msg.html });
 }

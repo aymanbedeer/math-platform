@@ -96,7 +96,7 @@ export async function requestPasswordReset(_: ForgotState, form: FormData): Prom
 
   const base = siteUrl(await headers());
   const { main } = splitBrand(settings.platformName);
-  let failed = false;
+  let failed = "";
   for (const u of withEmail) {
     if ((await recentResetCount(u.id)) >= RESET_MAX_PER_HOUR) continue; // quietly limit repeated requests
     const link = `${base}/reset/${await createResetToken(u.id)}`;
@@ -104,12 +104,14 @@ export async function requestPasswordReset(_: ForgotState, form: FormData): Prom
       await sendMail({ to: u.email!, fromName: main, ...resetEmail({ t, lang, name: u.fullName, username: u.username, link, platform: settings.platformName }) });
     } catch (e) {
       console.error("password reset email failed", e);
-      failed = true;
+      // Short technical code (e.g. EAUTH = Gmail refused the app password) to help the teacher fix the setup.
+      const err = e as { code?: string; responseCode?: number };
+      failed = [err.code, err.responseCode].filter(Boolean).join(" ") || "ERROR";
     }
   }
   if (failed) {
     await notifyTeacher(withEmail[0].username);
-    return { noEmail: true, whatsapp: settings.whatsapp ? whatsappLink(settings.whatsapp) : undefined, error: t("تعذّر إرسال البريد الآن. أرسلنا طلبك للأستاذ، ويمكنك المحاولة مرة أخرى لاحقًا.") };
+    return { noEmail: true, whatsapp: settings.whatsapp ? whatsappLink(settings.whatsapp) : undefined, error: `${t("تعذّر إرسال البريد الآن. أرسلنا طلبك للأستاذ، ويمكنك المحاولة مرة أخرى لاحقًا.")} (${failed})` };
   }
   return sent;
 }
