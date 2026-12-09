@@ -86,7 +86,7 @@ try {
           const quiz: Quiz = JSON.parse(fs.readFileSync(path.join(root, dir, l.quiz), "utf8"));
           await db.transaction(async (tx) => {
             const [task] = await tx.insert(schema.tasks).values({
-              gradeId: grade.id, lessonId: lesson.id, title: quiz.title ?? `اختبار قصير: ${l.title}`,
+              gradeId: grade.id, lessonId: lesson.id, title: quiz.title ?? (l.files.length ? `اختبار قصير: ${l.title}` : `الاختبار الشامل: ${u.title}`),
               instructions: quiz.instructions ?? "اختر الإجابة الصحيحة لكل سؤال. تظهر لك الإجابات الصحيحة بعد التسليم مباشرة.",
               dueAt: QUIZ_DUE, allowLate: false, published: true, showAnswers: true,
             }).returning();

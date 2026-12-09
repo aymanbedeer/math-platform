@@ -31,7 +31,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "jGAGjSjtmR0"
         }
-       ]
+       ],
+       "quiz": "quizzes/g11-u1-l1.json"
       },
       {
        "title": "تحليل التمثيلات البيانية للدوال والعلاقات",
@@ -47,7 +48,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "YxZHtAX593I"
         }
-       ]
+       ],
+       "quiz": "quizzes/g11-u1-l2.json"
       },
       {
        "title": "الاتصال والسلوك الطرفي والنهايات",
@@ -63,7 +65,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "lSdDjhjB2MQ"
         }
-       ]
+       ],
+       "quiz": "quizzes/g11-u1-l3.json"
       },
       {
        "title": "القيم القصوى ومتوسط معدل التغير",
@@ -79,7 +82,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "MK6dabUvMbI"
         }
-       ]
+       ],
+       "quiz": "quizzes/g11-u1-l4.json"
       },
       {
        "title": "الدوال الرئيسة (الأم) والتحويلات",
@@ -95,7 +99,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "UxNd_WYU6S4"
         }
-       ]
+       ],
+       "quiz": "quizzes/g11-u1-l5.json"
       },
       {
        "title": "العمليات على الدوال وتركيب الدوال",
@@ -111,7 +116,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "jSOd9YPFD48"
         }
-       ]
+       ],
+       "quiz": "quizzes/g11-u1-l6.json"
       },
       {
        "title": "العلاقات والدوال العكسية",
@@ -127,7 +133,14 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "dw2fJqbRPLs"
         }
-       ]
+       ],
+       "quiz": "quizzes/g11-u1-l7.json"
+      },
+      {
+       "title": "الاختبار الشامل للوحدة",
+       "description": "اختبار شامل على كل دروس الوحدة: 40 سؤال اختيار من متعدد وفق هيكل اختبار نهاية الفصل الأول، بأسئلة مختلفة عن اختبارات الدروس.",
+       "files": [],
+       "quiz": "quizzes/g11-u1-exam.json"
       }
      ]
     },
@@ -158,7 +171,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "FHpZd8wShxI"
         }
-       ]
+       ],
+       "quiz": "quizzes/g11-u2-l1.json"
       },
       {
        "title": "الدوال اللوغاريتمية",
@@ -174,7 +188,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "HzHI6WcI5So"
         }
-       ]
+       ],
+       "quiz": "quizzes/g11-u2-l2.json"
       },
       {
        "title": "خصائص اللوغاريتمات",
@@ -190,7 +205,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "jsyRDfz3B7g"
         }
-       ]
+       ],
+       "quiz": "quizzes/g11-u2-l3.json"
       },
       {
        "title": "المعادلات الأسية واللوغاريتمية",
@@ -206,7 +222,14 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "09KLkhEwr9c"
         }
-       ]
+       ],
+       "quiz": "quizzes/g11-u2-l4.json"
+      },
+      {
+       "title": "الاختبار الشامل للوحدة",
+       "description": "اختبار شامل على كل دروس الوحدة: 30 سؤال اختيار من متعدد وفق هيكل اختبار نهاية الفصل الأول، بأسئلة مختلفة عن اختبارات الدروس.",
+       "files": [],
+       "quiz": "quizzes/g11-u2-exam.json"
       }
      ]
     },
@@ -237,7 +260,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "zNOlkAX51rc"
         }
-       ]
+       ],
+       "quiz": "quizzes/g11-u3-l1.json"
       },
       {
        "title": "الدرجات والراديان",
@@ -253,7 +277,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "goHvCRMD7mo"
         }
-       ]
+       ],
+       "quiz": "quizzes/g11-u3-l2.json"
       },
       {
        "title": "الدوال المثلثية على دائرة الوحدة",
@@ -269,7 +294,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "6AXNmzl6BFc"
         }
-       ]
+       ],
+       "quiz": "quizzes/g11-u3-l3.json"
       },
       {
        "title": "تمثيل دالتي الجيب وجيب التمام بيانياً",
@@ -285,7 +311,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "idtCIv8Ja-M"
         }
-       ]
+       ],
+       "quiz": "quizzes/g11-u3-l4.json"
       },
       {
        "title": "تمثيل الدوال المثلثية الأخرى بيانياً",
@@ -301,7 +328,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "MNwk9dHkN4s"
         }
-       ]
+       ],
+       "quiz": "quizzes/g11-u3-l5.json"
       },
       {
        "title": "الدوال المثلثية العكسية",
@@ -317,7 +345,14 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "Pk1GmJsz-GM"
         }
-       ]
+       ],
+       "quiz": "quizzes/g11-u3-l6.json"
+      },
+      {
+       "title": "الاختبار الشامل للوحدة",
+       "description": "اختبار شامل على كل دروس الوحدة: 40 سؤال اختيار من متعدد وفق هيكل اختبار نهاية الفصل الأول، بأسئلة مختلفة عن اختبارات الدروس.",
+       "files": [],
+       "quiz": "quizzes/g11-u3-exam.json"
       }
      ]
     },
@@ -348,7 +383,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "vvxBAbSXpl4"
         }
-       ]
+       ],
+       "quiz": "quizzes/g11-u4-l1.json"
       },
       {
        "title": "الإحصاء الوصفي",
@@ -364,7 +400,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "yqjX2NmooRk"
         }
-       ]
+       ],
+       "quiz": "quizzes/g11-u4-l2.json"
       },
       {
        "title": "التوزيعات الاحتمالية",
@@ -380,7 +417,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "SxEMBhINasA"
         }
-       ]
+       ],
+       "quiz": "quizzes/g11-u4-l3.json"
       },
       {
        "title": "التوزيع ذو الحدين",
@@ -396,7 +434,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "AvDkUxnl_pk"
         }
-       ]
+       ],
+       "quiz": "quizzes/g11-u4-l4.json"
       },
       {
        "title": "التوزيع الطبيعي",
@@ -412,7 +451,14 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "Ww4dpsoqw4E"
         }
-       ]
+       ],
+       "quiz": "quizzes/g11-u4-l5.json"
+      },
+      {
+       "title": "الاختبار الشامل للوحدة",
+       "description": "اختبار شامل على كل دروس الوحدة: 40 سؤال اختيار من متعدد وفق هيكل اختبار نهاية الفصل الأول، بأسئلة مختلفة عن اختبارات الدروس.",
+       "files": [],
+       "quiz": "quizzes/g11-u4-exam.json"
       }
      ]
     }
@@ -448,7 +494,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "5xbPj5VFT5M"
         }
-       ]
+       ],
+       "quiz": "quizzes/g12-u1-l1.json"
       },
       {
        "title": "مفهوم النهاية وحساب النهايات",
@@ -464,7 +511,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "kS23QI46vk4"
         }
-       ]
+       ],
+       "quiz": "quizzes/g12-u1-l2.json"
       },
       {
        "title": "الاتصال ونتائجه",
@@ -480,7 +528,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "rVREZuWwnm4"
         }
-       ]
+       ],
+       "quiz": "quizzes/g12-u1-l3.json"
       },
       {
        "title": "النهايات التي تتضمن اللانهاية وخطوط التقارب",
@@ -496,7 +545,14 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "It5voNInvWg"
         }
-       ]
+       ],
+       "quiz": "quizzes/g12-u1-l4.json"
+      },
+      {
+       "title": "الاختبار الشامل للوحدة",
+       "description": "اختبار شامل على كل دروس الوحدة: 30 سؤال اختيار من متعدد وفق هيكل اختبار نهاية الفصل الأول، بأسئلة مختلفة عن اختبارات الدروس.",
+       "files": [],
+       "quiz": "quizzes/g12-u1-exam.json"
       }
      ]
     },
@@ -527,7 +583,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "bdOG2Amhuds"
         }
-       ]
+       ],
+       "quiz": "quizzes/g12-u2-l1.json"
       },
       {
        "title": "المشتقة",
@@ -543,7 +600,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "IElx5rkZC24"
         }
-       ]
+       ],
+       "quiz": "quizzes/g12-u2-l2.json"
       },
       {
        "title": "حساب المشتقات: قاعدة القوة",
@@ -559,7 +617,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "TxUZdbyLWhY"
         }
-       ]
+       ],
+       "quiz": "quizzes/g12-u2-l3.json"
       },
       {
        "title": "قاعدتا الضرب والقسمة",
@@ -575,7 +634,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "fc0XUVUzCW8"
         }
-       ]
+       ],
+       "quiz": "quizzes/g12-u2-l4.json"
       },
       {
        "title": "قاعدة السلسلة",
@@ -608,7 +668,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "FrAcvcpvMjU"
         }
-       ]
+       ],
+       "quiz": "quizzes/g12-u2-l6.json"
       },
       {
        "title": "مشتقات الدوال الأسية واللوغاريتمية",
@@ -624,7 +685,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "y1_vzrSTLd0"
         }
-       ]
+       ],
+       "quiz": "quizzes/g12-u2-l7.json"
       },
       {
        "title": "الاشتقاق الضمني والدوال المثلثية العكسية",
@@ -640,7 +702,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "O1vssNFlPVo"
         }
-       ]
+       ],
+       "quiz": "quizzes/g12-u2-l8.json"
       },
       {
        "title": "نظرية القيمة المتوسطة",
@@ -656,7 +719,14 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "zZPSi4qw-qg"
         }
-       ]
+       ],
+       "quiz": "quizzes/g12-u2-l9.json"
+      },
+      {
+       "title": "الاختبار الشامل للوحدة",
+       "description": "اختبار شامل على كل دروس الوحدة: 40 سؤال اختيار من متعدد وفق هيكل اختبار نهاية الفصل الأول، بأسئلة مختلفة عن اختبارات الدروس.",
+       "files": [],
+       "quiz": "quizzes/g12-u2-exam.json"
       }
      ]
     }

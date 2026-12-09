@@ -56,13 +56,13 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
           )}
         </section>
       ))}
-      {!files.length && <p className="muted">{t("لم تُضف ملفات لهذا الدرس بعد.")}</p>}
+      {!files.length && !quiz && <p className="muted">{t("لم تُضف ملفات لهذا الدرس بعد.")}</p>}
 
       {quiz && (
         <Link href={`/tasks/${quiz.task.id}`} className="card flex flex-wrap items-center gap-3 border-2 border-blue-200 bg-blue-50 hover:border-blue-400">
           <span className="text-3xl">📝</span>
           <div className="min-w-0 flex-1">
-            <div className="font-bold text-blue-900">{t("اختبار قصير على الدرس")}</div>
+            <div className="font-bold text-blue-900">{quiz.task.title}</div>
             <div className="muted text-sm">{t("{n} سؤال اختيار من متعدد، تظهر الإجابات الصحيحة بعد التسليم مباشرة", { n: quiz.count })}</div>
           </div>
           {quiz.sub?.graded

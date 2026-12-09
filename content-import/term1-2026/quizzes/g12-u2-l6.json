@@ -1,0 +1,164 @@
+{
+ "questions": [
+  {
+   "q": "ما مشتقة $sin x$؟",
+   "options": [
+    "−sin x",
+    "cos x",
+    "sin x",
+    "−cos x"
+   ],
+   "answer": 1
+  },
+  {
+   "q": "ما مشتقة $tan x$؟",
+   "options": [
+    "−sec² x",
+    "sec² x",
+    "csc² x",
+    "sec x tan x"
+   ],
+   "answer": 1
+  },
+  {
+   "q": "ما مشتقة $sec x$؟",
+   "options": [
+    "csc x cot x",
+    "sec² x",
+    "sec x tan x",
+    "−sec x tan x"
+   ],
+   "answer": 2
+  },
+  {
+   "q": "ما مشتقة $csc x$؟",
+   "options": [
+    "sec x tan x",
+    "−csc² x",
+    "csc x cot x",
+    "−csc x cot x"
+   ],
+   "answer": 3
+  },
+  {
+   "q": "ما مشتقة $cot x$؟",
+   "options": [
+    "−csc x cot x",
+    "−sec² x",
+    "−csc² x",
+    "csc² x"
+   ],
+   "answer": 2
+  },
+  {
+   "q": "إذا كانت $f(x) = x² sin x$ فإن $f′(x) =$",
+   "options": [
+    "2x sin x − x² cos x",
+    "2x sin x + x² cos x",
+    "x² cos x",
+    "2x cos x"
+   ],
+   "answer": 1
+  },
+  {
+   "q": "إذا كانت $f(x) = sin 3x$ فإن $f′(x) =$",
+   "options": [
+    "cos 3x",
+    "−3 cos 3x",
+    "3 cos 3x",
+    "3 sin 3x"
+   ],
+   "answer": 2
+  },
+  {
+   "q": "إذا كانت $f(x) = cos² x$ فإن $f′(x) =$",
+   "options": [
+    "−sin² x",
+    "−2 sin x cos x",
+    "2 cos x",
+    "2 sin x cos x"
+   ],
+   "answer": 1
+  },
+  {
+   "q": "إذا كانت $f(x) = (sin x)/x$ فما قيمة $f′(π)$؟",
+   "options": [
+    "1/π",
+    "−π",
+    "−1/π",
+    "0"
+   ],
+   "answer": 2
+  },
+  {
+   "q": "إذا كانت $f(x) = tan(x²)$ فإن $f′(x) =$",
+   "options": [
+    "2x tan x",
+    "sec²(2x)",
+    "2x sec²(x²)",
+    "sec²(x²)"
+   ],
+   "answer": 2
+  },
+  {
+   "q": "ما ميل المماس لمنحنى $y = sin x$ عند $x = π/3$؟",
+   "options": [
+    "√3/2",
+    "−1/2",
+    "1/2",
+    "√3"
+   ],
+   "answer": 2
+  },
+  {
+   "q": "إذا كانت $f(x) = 3 cos x − 2 sin x$ فما قيمة $f′(0)$؟",
+   "options": [
+    "3",
+    "−2",
+    "2",
+    "−3"
+   ],
+   "answer": 1
+  },
+  {
+   "q": "إذا كانت $y = sin x + cos x$ فإن $y″ =$",
+   "options": [
+    "sin x + cos x",
+    "−cos x + sin x",
+    "−sin x − cos x",
+    "cos x − sin x"
+   ],
+   "answer": 2
+  },
+  {
+   "q": "يتحرك جسم مثبت في نابض بحيث موقعه $s(t) = 4 cos t$ سنتيمتر. ما سرعته عند $t = π/2$؟",
+   "options": [
+    "−2 cm/s",
+    "−4 cm/s",
+    "4 cm/s",
+    "0 cm/s"
+   ],
+   "answer": 1
+  },
+  {
+   "q": "أوجد $lim (h→0) [sin(π/6 + h) − sin(π/6)]/h$",
+   "options": [
+    "−√3/2",
+    "0",
+    "√3/2",
+    "1/2"
+   ],
+   "answer": 2
+  },
+  {
+   "q": "إذا كانت $f(x) = sec 2x$ فما قيمة $f′(0)$؟",
+   "options": [
+    "−2",
+    "1",
+    "0",
+    "2"
+   ],
+   "answer": 2
+  }
+ ]
+}
