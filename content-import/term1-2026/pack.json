@@ -31,7 +31,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "Pd6bFNxVHbk"
         }
-       ]
+       ],
+       "quiz": "quizzes/g10-u1-l1.json"
       },
       {
        "title": "أنظمة المعادلات الخطية بثلاثة متغيرات",
@@ -47,7 +48,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "qDufk3HSgpQ"
         }
-       ]
+       ],
+       "quiz": "quizzes/g10-u1-l2.json"
       },
       {
        "title": "العمليات على المصفوفات",
@@ -63,7 +65,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "kdZ0HXJxoQw"
         }
-       ]
+       ],
+       "quiz": "quizzes/g10-u1-l3.json"
       },
       {
        "title": "ضرب المصفوفات",
@@ -79,7 +82,14 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "XlK97FxA48s"
         }
-       ]
+       ],
+       "quiz": "quizzes/g10-u1-l4.json"
+      },
+      {
+       "title": "الاختبار الشامل للوحدة",
+       "description": "اختبار شامل على كل دروس الوحدة: 30 سؤال اختيار من متعدد وفق هيكل اختبار نهاية الفصل الأول، بأسئلة مختلفة عن اختبارات الدروس.",
+       "files": [],
+       "quiz": "quizzes/g10-u1-exam.json"
       }
      ]
     },
@@ -110,7 +120,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "2h9R3YhlVW8"
         }
-       ]
+       ],
+       "quiz": "quizzes/g10-u2-l1.json"
       },
       {
        "title": "حل المعادلات التربيعية بالتمثيل البياني",
@@ -126,7 +137,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "E2KDYyp1kZw"
         }
-       ]
+       ],
+       "quiz": "quizzes/g10-u2-l2.json"
       },
       {
        "title": "حل المعادلات التربيعية بالتحليل",
@@ -142,7 +154,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "nIv55Q6iT6A"
         }
-       ]
+       ],
+       "quiz": "quizzes/g10-u2-l3.json"
       },
       {
        "title": "الأعداد المركبة",
@@ -158,7 +171,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "1hyJhMtBKs0"
         }
-       ]
+       ],
+       "quiz": "quizzes/g10-u2-l4.json"
       },
       {
        "title": "إكمال المربع",
@@ -174,7 +188,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "tPhapMwIkOU"
         }
-       ]
+       ],
+       "quiz": "quizzes/g10-u2-l5.json"
       },
       {
        "title": "تحويلات منحنيات الدوال التربيعية",
@@ -190,7 +205,14 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "P0IfpGRcKC4"
         }
-       ]
+       ],
+       "quiz": "quizzes/g10-u2-l6.json"
+      },
+      {
+       "title": "الاختبار الشامل للوحدة",
+       "description": "اختبار شامل على كل دروس الوحدة: 40 سؤال اختيار من متعدد وفق هيكل اختبار نهاية الفصل الأول، بأسئلة مختلفة عن اختبارات الدروس.",
+       "files": [],
+       "quiz": "quizzes/g10-u2-exam.json"
       }
      ]
     },
@@ -221,7 +243,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "sR_9SV-vGso"
         }
-       ]
+       ],
+       "quiz": "quizzes/g10-u3-l1.json"
       },
       {
        "title": "قسمة كثيرات الحدود",
@@ -237,7 +260,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "qqMjrHfgzjU"
         }
-       ]
+       ],
+       "quiz": "quizzes/g10-u3-l2.json"
       },
       {
        "title": "دوال كثيرات الحدود",
@@ -253,7 +277,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "USQNc69eq2w"
         }
-       ]
+       ],
+       "quiz": "quizzes/g10-u3-l3.json"
       },
       {
        "title": "تحليل التمثيلات البيانية لدوال كثيرات الحدود",
@@ -269,7 +294,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "S0magAaYvFw"
         }
-       ]
+       ],
+       "quiz": "quizzes/g10-u3-l4.json"
       },
       {
        "title": "حل معادلات كثيرات الحدود",
@@ -285,7 +311,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "p2Ty_HW-cc0"
         }
-       ]
+       ],
+       "quiz": "quizzes/g10-u3-l5.json"
       },
       {
        "title": "نظريتا الباقي والعوامل",
@@ -301,7 +328,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "cgvgpkf5Dsc"
         }
-       ]
+       ],
+       "quiz": "quizzes/g10-u3-l6.json"
       },
       {
        "title": "نظرية الأصفار النسبية",
@@ -317,7 +345,14 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "4_QLC4rPNLI"
         }
-       ]
+       ],
+       "quiz": "quizzes/g10-u3-l7.json"
+      },
+      {
+       "title": "الاختبار الشامل للوحدة",
+       "description": "اختبار شامل على كل دروس الوحدة: 40 سؤال اختيار من متعدد وفق هيكل اختبار نهاية الفصل الأول، بأسئلة مختلفة عن اختبارات الدروس.",
+       "files": [],
+       "quiz": "quizzes/g10-u3-exam.json"
       }
      ]
     },
@@ -348,7 +383,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "jSOd9YPFD48"
         }
-       ]
+       ],
+       "quiz": "quizzes/g10-u4-l1.json"
       },
       {
        "title": "العلاقات والدوال العكسية",
@@ -364,7 +400,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "dUJNnt4c16A"
         }
-       ]
+       ],
+       "quiz": "quizzes/g10-u4-l2.json"
       },
       {
        "title": "دوال الجذر التربيعي",
@@ -380,7 +417,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "nIgbpd70Tj4"
         }
-       ]
+       ],
+       "quiz": "quizzes/g10-u4-l3.json"
       },
       {
        "title": "العمليات على العبارات الجذرية",
@@ -396,7 +434,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "s94CtdsIEAA"
         }
-       ]
+       ],
+       "quiz": "quizzes/g10-u4-l4.json"
       },
       {
        "title": "الأسس النسبية",
@@ -412,7 +451,14 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "FN25aeDhPD4"
         }
-       ]
+       ],
+       "quiz": "quizzes/g10-u4-l5.json"
+      },
+      {
+       "title": "الاختبار الشامل للوحدة",
+       "description": "اختبار شامل على كل دروس الوحدة: 40 سؤال اختيار من متعدد وفق هيكل اختبار نهاية الفصل الأول، بأسئلة مختلفة عن اختبارات الدروس.",
+       "files": [],
+       "quiz": "quizzes/g10-u4-exam.json"
       }
      ]
     }
