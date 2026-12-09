@@ -674,4 +674,18 @@ export const EN: Record<string, string> = {
   "{n} سؤال اختيار من متعدد، تظهر الإجابات الصحيحة بعد التسليم مباشرة": "{n} multiple-choice questions; the correct answers show right after you submit",
   "ابدأ الاختبار": "Start the quiz",
   "اختبار الدرس": "Lesson quiz",
+  // Login details for several students at once
+  "🔑 بيانات الدخول للمحدد": "🔑 Login details for selected",
+  "بيانات الدخول للطلاب المحددين": "Login details for selected students",
+  "إغلاق": "Close",
+  "كلمات المرور محفوظة بشكل مشفّر ولا يمكن عرضها، لذلك ستُولَّد كلمة مرور جديدة لكل طالب من {n} طالب محدد، ويبقى اسم المستخدم كما هو. بعدها تنزّل البيانات أو ترسلها عبر واتساب.": "Passwords are stored encrypted and can't be shown, so a new password will be generated for each of the {n} selected students; usernames stay the same. Then download the details or send them on WhatsApp.",
+  "فقط الطلاب الذين لم يسجّلوا الدخول بعد": "Only students who have never signed in",
+  "مناسب للطلاب المضافين من ملف Excel. إن ألغيت هذا الخيار يخرج الطلاب الآخرون من أجهزتهم ويحتاجون كلمة المرور الجديدة.": "Suited to students added from an Excel file. If you untick this, other students are signed out and need the new password.",
+  "جارٍ التوليد {done} من {total}": "Generating {done} of {total}",
+  "توليد بيانات الدخول": "Generate login details",
+  "انقطع الاتصال. البيانات الظاهرة أدناه صحيحة، أعد المحاولة لبقية الطلاب.": "Connection lost. The details shown below are valid; try again for the remaining students.",
+  "تم توليد بيانات دخول جديدة لـ {n} طالب ✓": "New login details generated for {n} students ✓",
+  "تم تخطي {n} طالب لأنهم سجّلوا الدخول من قبل.": "{n} students were skipped because they have signed in before.",
+  "هل نزّلت بيانات الدخول أو أرسلتها؟ لن تظهر كلمات المرور مرة أخرى.": "Have you downloaded or sent the login details? The passwords won't be shown again.",
+  "بيانات دخول جماعية": "Bulk login details",
 };
