@@ -29,7 +29,7 @@ export default async function StudentLayout({ children }: { children: React.Reac
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-800 text-white md:h-14 md:w-14 md:rounded-2xl"><LogoMark className="h-6 w-6 md:h-9 md:w-9" /></div>
           <div className="min-w-0 flex-1">
             <Brand name={settings.platformName} />
-            <div className="truncate text-xs text-slate-500">{user.fullName}</div>
+            <div className="truncate text-xs font-semibold text-red-600">{user.fullName}</div>
           </div>
           {canViewPaid && <Link href="/account#photo" title={t("حسابي")} className="hidden rounded-full md:block"><Avatar user={user} /></Link>}
           <Bell href="/notifications" unread={unread} />

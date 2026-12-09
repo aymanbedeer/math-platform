@@ -111,7 +111,7 @@ export default async function Summary() {
         <LogoMark className="pointer-events-none absolute -bottom-6 end-[-1.5rem] hidden h-56 w-56 text-white/10 md:block" />
         <div className="relative">
           <p className="text-sm text-blue-100">{date(td)}</p>
-          <h1 className="mt-1 text-2xl font-bold md:text-3xl">{greeting}{lang === "en" ? "," : "،"} {s.teacherName} <span aria-hidden="true">👋</span></h1>
+          <h1 className="mt-1 text-2xl font-bold md:text-3xl">{greeting}{lang === "en" ? "," : "،"} {withMister(s.teacherName, t("مستر"))} <span aria-hidden="true">👋</span></h1>
           <p className="mt-2 max-w-xl text-sm text-blue-100 md:text-base">
             {attention > 0
               ? t("لديك {n} أمرًا يحتاج انتباهك اليوم، وتم تحصيل {money} هذا الشهر.", { n: attention, money: money(collected) })
@@ -446,4 +446,9 @@ function Icon({ name }: { name: IconName }) {
     bell: <><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></>,
   };
   return <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
+}
+
+/** "مستر البسيوني" / "Mr. Albasyouni": adds the title unless the saved name already starts with one. */
+function withMister(name: string, title: string) {
+  return /^(مستر|مِستر|أ\.|أ\/|الأستاذ|أستاذ|Mr\.?|Mrs\.?|Ms\.?|Dr\.?)(\s|$)/i.test(name.trim()) ? name : `${title} ${name}`;
 }
