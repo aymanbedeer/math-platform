@@ -8,6 +8,9 @@ import { StatusBadge } from "@/components/ui";
 import { getI18n } from "@/i18n/server";
 import { bulkUpdateStudents } from "@/app/actions/teacher";
 import BulkBar from "./bulk";
+import SortableStudents from "./sortable";
+
+const statusRank: Record<string, number> = { active: 0, grace: 1, locked: 2 };
 
 export default async function Students({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const { t, date } = await getI18n();
@@ -19,6 +22,7 @@ export default async function Students({ searchParams }: { searchParams: Promise
   if (sp.grade) rows = rows.filter((r) => String(r.grade) === sp.grade);
   if (sp.group) rows = rows.filter((r) => (sp.group === "-" ? !r.groupId : String(r.groupId) === sp.group));
   const groupName = new Map(groups.map((g) => [g.id, g.name]));
+  const gradeOrder = new Map(grades.map((g, i) => [g.id, i]));
   const groupsByGrade = grades.map((g) => ({ ...g, groups: groups.filter((x) => x.gradeId === g.id) })).filter((g) => g.groups.length);
   if (sp.status) rows = rows.filter((r) => r.status === sp.status);
 
@@ -53,13 +57,26 @@ export default async function Students({ searchParams }: { searchParams: Promise
       <form action={bulkUpdateStudents} className="space-y-3">
       <BulkBar groups={groupsByGrade.map((g) => ({ grade: t(g.name), groups: g.groups.map((x) => ({ id: x.id, name: x.name })) }))} grades={grades.map((g) => ({ id: g.id, name: t(g.name) }))} />
       <div className="card overflow-x-auto p-0">
-        <table className="tbl">
-          <thead>
-            <tr><th className="w-8"></th><th>{t("الاسم")}</th><th>{t("الصف")}</th><th>{t("المجموعة")}</th><th>{t("رقم الهاتف")}</th><th>{t("الحالة")}</th><th>{t("ينتهي")}</th><th>{t("آخر دفع")}</th></tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.id} className="hover:bg-slate-50">
+        <SortableStudents
+          initialSort={sp.sort} initialDir={sp.dir}
+          labels={{ name: t("الاسم"), grade: t("الصف"), group: t("المجموعة"), phone: t("رقم الهاتف"), status: t("الحالة"), expiry: t("ينتهي"), last: t("آخر دفع") }}
+          empty={<tr><td colSpan={8} className="py-8 text-center text-slate-500">{t("لا يوجد طلاب")}</td></tr>}
+          rows={rows.map((r) => {
+            const gi = gradeOrder.get(r.grade ?? -1);
+            const gName = r.groupId ? groupName.get(r.groupId) : undefined;
+            return {
+              id: r.id,
+              keys: {
+                name: r.fullName,
+                grade: gi ?? null,
+                group: gName ? `${String(gi ?? 99).padStart(2, "0")} ${gName}` : null,
+                phone: r.parentPhone || null,
+                status: statusRank[r.status] ?? null,
+                expiry: r.exempt ? null : r.expiresAt || null,
+                last: r.lastPayment || null,
+              },
+              node: (
+              <tr className="hover:bg-slate-50">
                 <td><input type="checkbox" name="ids" value={r.id} className="h-4 w-4" aria-label={r.fullName} /></td>
                 <td className="whitespace-nowrap">
                   <Link href={`/t/students/${r.id}`} className="font-semibold text-blue-800 hover:underline">{r.fullName}</Link>
@@ -76,10 +93,10 @@ export default async function Students({ searchParams }: { searchParams: Promise
                 <td className="whitespace-nowrap">{r.exempt ? "—" : date(r.expiresAt)}</td>
                 <td className="whitespace-nowrap">{date(r.lastPayment)}</td>
               </tr>
-            ))}
-            {!rows.length && <tr><td colSpan={8} className="py-8 text-center text-slate-500">{t("لا يوجد طلاب")}</td></tr>}
-          </tbody>
-        </table>
+              ),
+            };
+          })}
+        />
       </div>
       </form>
     </>
