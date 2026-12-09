@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, inArray, isNull, or } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import type { QuestionKind } from "@/db/schema";
 
@@ -30,14 +30,21 @@ export function autoPoints(q: schema.TaskQuestion, value: (number | string)[] | 
   }
 }
 
-/** Published tasks a student can see: their grade, and either the whole grade or their group. */
+/**
+ * Published tasks a student can see: their grade, and either the whole grade or their group.
+ * A lesson's quiz shows only while its lesson is visible to students.
+ */
 export async function tasksForStudent(st: schema.User) {
   return db.select().from(schema.tasks).where(and(
     eq(schema.tasks.published, true),
     eq(schema.tasks.gradeId, st.grade ?? 0),
     st.groupId ? or(isNull(schema.tasks.groupId), eq(schema.tasks.groupId, st.groupId)) : isNull(schema.tasks.groupId),
-  )).orderBy(asc(schema.tasks.dueAt));
+    or(isNull(schema.tasks.lessonId), sql`exists (select 1 from ${schema.lessons} where ${schema.lessons.id} = ${schema.tasks.lessonId} and ${schema.lessons.status} <> 'draft')`),
+  )).orderBy(asc(schema.tasks.dueAt), asc(schema.tasks.id));
 }
+
+/** A lesson quiz is practice: no deadline shown, and the correct answers appear right after submitting. */
+export const isLessonQuiz = (task: schema.Task) => task.lessonId != null;
 
 export async function questionsOf(taskId: number) {
   return db.select().from(schema.taskQuestions).where(eq(schema.taskQuestions.taskId, taskId))

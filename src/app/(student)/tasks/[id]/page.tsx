@@ -5,7 +5,7 @@ import { db, schema } from "@/db";
 import { submitTask } from "@/app/actions/tasks";
 import AnswerView from "@/components/answer-view";
 import { requireStudent } from "@/lib/auth";
-import { questionsOf, taskState, tasksForStudent, totalPoints } from "@/lib/tasks";
+import { isLessonQuiz, questionsOf, taskState, tasksForStudent, totalPoints } from "@/lib/tasks";
 import { getI18n } from "@/i18n/server";
 import AnswerForm from "./form";
 
@@ -21,13 +21,14 @@ export default async function StudentTask({ params }: { params: Promise<{ id: st
     .where(and(eq(schema.taskSubmissions.taskId, id), eq(schema.taskSubmissions.studentId, user.id)));
   const state = taskState(task, sub);
   const total = totalPoints(qs);
+  const quiz = isLessonQuiz(task);
 
   let body: React.ReactNode;
   if (sub) {
     const answers = await db.select().from(schema.taskAnswers).where(eq(schema.taskAnswers.submissionId, sub.id));
     const files = answers.length ? await db.select().from(schema.answerFiles).where(inArray(schema.answerFiles.answerId, answers.map((a) => a.id))) : [];
     const byQ = new Map(answers.map((a) => [a.questionId, a]));
-    const reveal = task.showAnswers && task.dueAt <= new Date();
+    const reveal = task.showAnswers && (quiz || task.dueAt <= new Date());
     body = (
       <>
         <div className={`card ${sub.graded ? "border-blue-200 bg-blue-50" : "border-amber-200 bg-amber-50"}`}>
@@ -55,10 +56,13 @@ export default async function StudentTask({ params }: { params: Promise<{ id: st
 
   return (
     <>
-      <div className="text-sm text-slate-500"><Link href="/tasks" className="underline">{t("المهام")}</Link></div>
+      <div className="text-sm text-slate-500">
+        {quiz ? <Link href={`/lessons/${task.lessonId}`} className="underline">{t("العودة إلى الدرس")}</Link>
+          : <Link href="/tasks" className="underline">{t("المهام")}</Link>}
+      </div>
       <h1 className="h1">{task.title}</h1>
       <div className="flex flex-wrap gap-2 text-sm">
-        <span className="badge bg-slate-100 text-slate-700">{t("التسليم:")} {dateTime(task.dueAt)}</span>
+        {!quiz && <span className="badge bg-slate-100 text-slate-700">{t("التسليم:")} {dateTime(task.dueAt)}</span>}
         <span className="badge bg-slate-100 text-slate-700">{t("{n} سؤال · {p} درجة", { n: qs.length, p: total })}</span>
         {state === "late_open" && <span className="badge bg-orange-100 text-orange-800">{t("انتهى الموعد، والتسليم الآن يُسجَّل متأخرًا")}</span>}
       </div>

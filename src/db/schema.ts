@@ -196,6 +196,8 @@ export const tasks = pgTable("tasks", {
   id: serial("id").primaryKey(),
   gradeId: integer("grade_id").notNull().references(() => grades.id, { onDelete: "cascade" }),
   groupId: integer("group_id").references(() => groups.id, { onDelete: "set null" }), // null = whole grade
+  // Set for a lesson's short quiz: shown at the end of the lesson, answers revealed right after submitting.
+  lessonId: integer("lesson_id").references(() => lessons.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
   instructions: text("instructions"),
   dueAt: timestamp("due_at", { withTimezone: true }).notNull(),

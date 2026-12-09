@@ -41,7 +41,7 @@ export default async function Home() {
   const left = daysLeft(user.expiresAt);
   const latest = [...lessons].sort((a, b) => (b.publishedAt?.getTime() ?? 0) - (a.publishedAt?.getTime() ?? 0)).slice(0, 5);
   const unitTitle = new Map(units.map((u) => [u.id, u.title]));
-  const dueTasks = allTasks.filter((x) => ["open", "late_open"].includes(taskState(x, taskSubs.get(x.id)))).slice(0, 3);
+  const dueTasks = allTasks.filter((x) => x.lessonId == null && ["open", "late_open"].includes(taskState(x, taskSubs.get(x.id)))).slice(0, 3);
   const pct = lessons.length ? Math.round((lessons.filter((l) => done.has(l.id)).length / lessons.length) * 100) : 0;
 
   return (

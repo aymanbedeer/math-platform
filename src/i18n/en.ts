@@ -667,4 +667,11 @@ export const EN: Record<string, string> = {
   "لا توجد مهام موعدها خلال أسبوع": "No tasks due within a week",
   "آخر المدفوعات": "Latest payments",
   "{n} إعلان ظاهر للطلاب الآن": "{n} announcements visible to students now",
+  "اختبارات الدروس": "Lesson quizzes",
+  "لم تحلّه بعد": "Not taken yet",
+  "العودة إلى الدرس": "Back to the lesson",
+  "اختبار قصير على الدرس": "Short quiz on this lesson",
+  "{n} سؤال اختيار من متعدد، تظهر الإجابات الصحيحة بعد التسليم مباشرة": "{n} multiple-choice questions; the correct answers show right after you submit",
+  "ابدأ الاختبار": "Start the quiz",
+  "اختبار الدرس": "Lesson quiz",
 };

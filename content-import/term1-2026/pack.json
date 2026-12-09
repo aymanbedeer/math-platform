@@ -591,7 +591,8 @@
          "title": "فيديو شرح الدرس",
          "youtubeId": "ah02jyVUK0w"
         }
-       ]
+       ],
+       "quiz": "quizzes/g12-u2-l5.json"
       },
       {
        "title": "مشتقات الدوال المثلثية",
