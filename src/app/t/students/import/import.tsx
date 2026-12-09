@@ -2,8 +2,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { useI18n } from "@/i18n/client";
-import { CopyButton } from "@/components/client";
-import { WhatsAppSend, credentialsText } from "@/components/credentials";
+import { CredentialsList } from "@/components/credentials-list";
 import { checkStudentImport, importStudents, type ImportCheck } from "@/app/actions/teacher";
 import { IMPORT_COLUMNS, MAX_IMPORT_ROWS, gridToRows, type ImportRow } from "@/lib/import-columns";
 import { readSheet, saveBlob, writeXlsx } from "@/lib/sheet";
@@ -110,19 +109,6 @@ export default function ImportStudents({ grades, loginUrl, fee, platform }: { gr
     setCreated(ok); setFailed(bad); setRows(null); setProgress(null); setBusy(false);
   }
 
-  function downloadCredentials() {
-    if (!created) return;
-    const head = [t("اسم الطالب"), t("الصف"), t("المجموعة"), t("اسم المستخدم"), t("كلمة المرور"), t("رابط الدخول")];
-    saveBlob(writeXlsx([{
-      name: t("بيانات الدخول"), rtl: lang === "ar", widths: [28, 18, 16, 16, 16, 40],
-      rows: [head, ...created.map((r) => [r.fullName, r.grade, r.group, r.username, r.password, loginUrl])],
-    }]), "student-logins.xlsx");
-  }
-
-  const msg = (r: { fullName: string; username: string; password: string }) =>
-    credentialsText(t, { name: r.fullName, username: r.username, password: r.password, loginUrl });
-  const allText = (created ?? []).map(msg).join("\n\n");
-
   // ---------- Result ----------
   if (created) {
     return (
@@ -130,28 +116,8 @@ export default function ImportStudents({ grades, loginUrl, fee, platform }: { gr
         {created.length > 0 && <Notice kind="ok">{t("تمت إضافة {n} طالب ✓", { n: created.length })}</Notice>}
         {failed.length > 0 && <Notice kind="warn">{t("لم تتم إضافة {n} سطر. صحّحها في الملف وارفعها مرة أخرى.", { n: failed.length })}</Notice>}
         {created.length > 0 && (
-          <div className="card space-y-3">
-            <p className="text-sm font-semibold text-emerald-900">{t("نزّل بيانات الدخول الآن وسلّمها للطلاب. لن تظهر كلمات المرور مرة أخرى.")}</p>
-            <div className="flex flex-wrap gap-2">
-              <button type="button" className="btn-primary" onClick={downloadCredentials}>{t("تنزيل بيانات الدخول (Excel)")}</button>
-              <CopyButton text={allText} label={t("نسخ كل البيانات كنص")} />
-              <button type="button" className="btn-light" onClick={() => window.print()}>{t("طباعة")}</button>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="tbl">
-                <thead><tr><th>{t("اسم الطالب")}</th><th>{t("الصف")}</th><th>{t("المجموعة")}</th><th>{t("اسم المستخدم")}</th><th>{t("كلمة المرور")}</th><th className="print:hidden">{t("واتساب")}</th></tr></thead>
-                <tbody>
-                  {created.map((r) => (
-                    <tr key={r.line}>
-                      <td className="font-semibold">{r.fullName}</td><td>{r.grade}</td><td>{r.group || "—"}</td>
-                      <td dir="ltr" className="text-end font-mono">{r.username}</td><td dir="ltr" className="text-end font-mono">{r.password}</td>
-                      <td className="print:hidden">{r.parentPhone ? <WhatsAppSend small phone={r.parentPhone} text={msg(r)} /> : <span className="muted">{t("لا يوجد رقم")}</span>}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <CredentialsList loginUrl={loginUrl}
+            rows={created.map((r) => ({ key: r.line, fullName: r.fullName, grade: r.grade, group: r.group, phone: r.parentPhone, username: r.username, password: r.password }))} />
         )}
         {failed.length > 0 && (
           <div className="card overflow-x-auto p-0">

@@ -199,6 +199,46 @@ export async function resetPassword(id: number): Promise<CredState> {
   return { username: st.username, password, name: st.fullName, phone: st.parentPhone };
 }
 
+export type BulkCred = { id: number; fullName: string; grade: string; group: string; phone: string | null; username: string; password: string };
+
+/**
+ * New passwords for several students at once (for example students imported from a file whose
+ * login details were never handed out). With onlyNew, students who have already signed in at least
+ * once are left as they are. Returns the new login details, shown to the teacher once.
+ */
+export async function bulkResetPasswords(ids: number[], onlyNew: boolean): Promise<{ rows: BulkCred[]; skipped: number }> {
+  const { t } = await getI18n();
+  await requireTeacher();
+  const want = [...new Set((Array.isArray(ids) ? ids : []).map(Number).filter((n) => Number.isInteger(n) && n > 0))].slice(0, 500);
+  if (!want.length) return { rows: [], skipped: 0 };
+  let students = await db.select().from(schema.users).where(and(inArray(schema.users.id, want), eq(schema.users.role, "student")));
+  let skipped = 0;
+  if (onlyNew) {
+    const used = new Set((await db.selectDistinct({ u: schema.sessions.userId }).from(schema.sessions)
+      .where(inArray(schema.sessions.userId, students.map((s) => s.id)))).map((r) => r.u));
+    skipped = students.filter((s) => used.has(s.id)).length;
+    students = students.filter((s) => !used.has(s.id));
+  }
+  const [grades, groups] = await Promise.all([db.select().from(schema.grades), db.select().from(schema.groups)]);
+  const rows: BulkCred[] = [];
+  for (const st of students) {
+    const password = tempPassword();
+    await db.update(schema.users)
+      .set({ passwordHash: await hashPassword(password), mustChangePassword: true, failedLogins: 0, lockedUntil: null })
+      .where(eq(schema.users.id, st.id));
+    await db.update(schema.sessions).set({ revokedAt: new Date() })
+      .where(and(eq(schema.sessions.userId, st.id), isNull(schema.sessions.revokedAt)));
+    await log(st.id, "password_reset", t("بيانات دخول جماعية"));
+    rows.push({
+      id: st.id, fullName: st.fullName, username: st.username, password, phone: st.parentPhone,
+      grade: t(grades.find((g) => g.id === st.grade)?.name ?? "—"), group: groups.find((g) => g.id === st.groupId)?.name ?? "",
+    });
+  }
+  rows.sort((a, b) => want.indexOf(a.id) - want.indexOf(b.id)); // same order as the students list
+  revalidatePath("/t", "layout");
+  return { rows, skipped };
+}
+
 export async function endSessions(id: number) {
   const { t } = await getI18n();
   await requireTeacher();
