@@ -12,7 +12,7 @@
     "db:seed": "tsx --env-file=.env.local scripts/seed.mts",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.mts",
-    "build:deploy": "tsx scripts/migrate.mts && tsx scripts/seed.mts && next build"
+    "build:deploy": "tsx scripts/migrate.mts && tsx scripts/seed.mts && tsx scripts/import-content.mts && next build"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
