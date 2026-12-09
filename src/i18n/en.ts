@@ -631,6 +631,7 @@ export const EN: Record<string, string> = {
   "إزالة صورة الطالب": "Remove student's photo",
   // Teacher summary page
   "صباح الخير": "Good morning",
+  "مستر": "Mr.",
   "مساء الخير": "Good evening",
   "لديك {n} أمرًا يحتاج انتباهك اليوم، وتم تحصيل {money} هذا الشهر.": "You have {n} items that need your attention today, and {money} has been collected this month.",
   "كل شيء على ما يرام اليوم، وتم تحصيل {money} هذا الشهر.": "All is well today, and {money} has been collected this month.",
