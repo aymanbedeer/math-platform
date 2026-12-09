@@ -13,7 +13,7 @@ import { newKey, putFile } from "../src/lib/storage";
 
 type Pack = {
   id: string;
-  grades: { gradeName: string; units: { title: string; lessons: { title: string; description: string; files: { title: string; file: string }[] }[] }[] }[];
+  grades: { gradeName: string; units: { title: string; lessons: { title: string; description: string; videos?: { title: string; youtubeId: string }[]; files: { title: string; file: string }[] }[] }[] }[];
 };
 
 const root = path.join(process.cwd(), "content-import");
@@ -40,11 +40,15 @@ try {
           const [lesson] = await db.insert(schema.lessons).values({
             unitId: unit.id, title: l.title, description: l.description, status: "published", position: li + 1, publishedAt: new Date(),
           }).returning();
+          const videos = l.videos ?? [];
+          for (const [vi, v] of videos.entries()) {
+            await db.insert(schema.lessonFiles).values({ lessonId: lesson.id, kind: "video", title: v.title, url: v.youtubeId, position: vi + 1 });
+          }
           for (const [fi, f] of l.files.entries()) {
             const buf = fs.readFileSync(path.join(root, dir, f.file));
             const key = newKey("pdf");
             await putFile(key, buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer, "application/pdf");
-            await db.insert(schema.lessonFiles).values({ lessonId: lesson.id, kind: "pdf", title: f.title, storageKey: key, position: fi + 1 });
+            await db.insert(schema.lessonFiles).values({ lessonId: lesson.id, kind: "pdf", title: f.title, storageKey: key, position: videos.length + fi + 1 });
             files++;
           }
         }
