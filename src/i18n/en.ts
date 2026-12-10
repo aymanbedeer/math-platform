@@ -727,4 +727,12 @@ export const EN: Record<string, string> = {
   "آخر نتائجك": "Your latest results",
   "معلومة اليوم": "Tip of the day",
   "أحدث الدروس": "Newest lessons",
+  // Global "saved" message box
+  "تم حفظ البيانات": "Data saved",
+  "تعذّر حفظ البيانات": "Couldn't save the data",
+  "تم الحذف": "Deleted",
+  "اكتب العنوان": "Enter a title",
+  "اكتب عدد الأيام": "Enter the number of days",
+  "اختر طالبًا واحدًا على الأقل": "Select at least one student",
+  "اكتب نص الإعلان": "Write the announcement text",
 };

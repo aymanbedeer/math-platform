@@ -2,7 +2,7 @@ import Link from "next/link";
 import { sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { getI18n } from "@/i18n/server";
-import { SubmitButton } from "@/components/client";
+import { RenameForm, SubmitButton } from "@/components/client";
 import { addGrade, addGroup, deleteGrade, deleteGroup, renameGrade, renameGroup } from "@/app/actions/classes";
 import AddForm from "./add-form";
 
@@ -28,10 +28,7 @@ export default async function Classes() {
           return (
             <section key={g.id} className="card space-y-3">
               <div className="flex flex-wrap items-center gap-2">
-                <form action={renameGrade.bind(null, g.id)} className="flex min-w-0 flex-1 gap-2">
-                  <input name="name" defaultValue={g.name} className="input min-w-0 flex-1 font-bold" maxLength={60} aria-label={t("اسم الصف")} />
-                  <SubmitButton className="btn-light">{t("حفظ")}</SubmitButton>
-                </form>
+                <RenameForm action={renameGrade.bind(null, g.id)} name={g.name} inputClassName="font-bold" label={t("اسم الصف")} />
                 <Link href={`/t/students?grade=${g.id}`} className="badge bg-slate-100 text-slate-700 hover:underline">{t("{n} طالب", { n: Number(g.students) })}</Link>
                 {Number(g.students) + Number(g.used) === 0 && (
                   <form action={deleteGrade.bind(null, g.id)}>
@@ -44,10 +41,7 @@ export default async function Classes() {
                 <ul className="divide-y divide-slate-200">
                   {mine.map((x) => (
                     <li key={x.id} className="flex flex-wrap items-center gap-2 py-2">
-                      <form action={renameGroup.bind(null, x.id)} className="flex min-w-0 flex-1 gap-2">
-                        <input name="name" defaultValue={x.name} className="input min-w-0 flex-1" maxLength={60} aria-label={t("اسم المجموعة")} />
-                        <SubmitButton className="btn-light">{t("حفظ")}</SubmitButton>
-                      </form>
+                      <RenameForm action={renameGroup.bind(null, x.id)} name={x.name} label={t("اسم المجموعة")} />
                       <Link href={`/t/students?group=${x.id}`} className="badge bg-amber-100 text-amber-800 hover:underline">{t("{n} طالب", { n: Number(x.students) })}</Link>
                       <form action={deleteGroup.bind(null, x.id)}>
                         <SubmitButton className="btn-danger" confirm={t("حذف المجموعة {name}؟ سيبقى طلابها بدون مجموعة.", { name: x.name })}>{t("حذف")}</SubmitButton>

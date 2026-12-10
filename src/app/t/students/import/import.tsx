@@ -1,4 +1,5 @@
 "use client";
+import { toast } from "@/components/toaster";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { useI18n } from "@/i18n/client";
@@ -107,6 +108,8 @@ export default function ImportStudents({ grades, loginUrl, fee, platform }: { gr
     }
     bad.sort((a, b) => a.line - b.line);
     setCreated(ok); setFailed(bad); setRows(null); setProgress(null); setBusy(false);
+    if (ok.length) toast("ok", t("تم حفظ البيانات"));
+    else toast("error", t("تعذّر حفظ البيانات"));
   }
 
   // ---------- Result ----------

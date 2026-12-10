@@ -61,3 +61,7 @@ body {
 /* Student home hero: navy gradient with faint equations */
 .home-hero { background: linear-gradient(135deg, #1f3a93 0%, #13265f 100%); }
 .home-eqs span { position: absolute; white-space: nowrap; direction: ltr; unicode-bidi: isolate; font-family: "Times New Roman", serif; font-style: italic; font-size: 2rem; color: rgb(255 255 255 / 0.09); }
+
+/* Global "data saved" message box */
+@keyframes toast-in { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+.toast-in { animation: toast-in .2s ease-out; }

@@ -1,4 +1,5 @@
 "use server";
+import { flash } from "@/lib/flash";
 import { revalidatePath } from "next/cache";
 import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
@@ -15,4 +16,5 @@ export async function setCompleted(lessonId: number, done: boolean) {
   }
   revalidatePath(`/lessons/${lessonId}`);
   revalidatePath("/lessons");
+  await flash();
 }

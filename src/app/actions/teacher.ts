@@ -1,4 +1,5 @@
 "use server";
+import { fail, flash, flashDeleted } from "@/lib/flash";
 import { notifyStudents } from "@/lib/notify";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -56,10 +57,10 @@ export async function createStudent(_: CredState, f: FormData): Promise<CredStat
   const { t } = await getI18n();
   await requireTeacher();
   const fullName = str(f, "fullName");
-  if (!fullName) return { error: t("اكتب اسم الطالب") };
+  if (!fullName) return fail(t("اكتب اسم الطالب"));
   const username = await makeUsername(str(f, "username"));
   const [exists] = await db.select().from(schema.users).where(eq(schema.users.username, username));
-  if (exists) return { error: t("اسم المستخدم {u} مستخدم بالفعل", { u: username }) };
+  if (exists) return fail(t("اسم المستخدم {u} مستخدم بالفعل", { u: username }));
   const password = tempPassword();
   const g = await grade(f);
   const [st] = await db.insert(schema.users).values({
@@ -70,6 +71,7 @@ export async function createStudent(_: CredState, f: FormData): Promise<CredStat
   const months = int(f, "months");
   if (months > 0) await recordPaymentFor(st.id, int(f, "amount"), months, str(f, "method") === "transfer" ? "transfer" : "cash", "");
   revalidatePath("/t", "layout");
+  await flash();
   return { username, password, name: fullName, phone: st.parentPhone };
 }
 
@@ -80,6 +82,7 @@ export async function updateStudent(id: number, f: FormData) {
     fullName: str(f, "fullName"), grade: g, parentPhone: str(f, "parentPhone") || null, groupId: await groupFor(f, g),
   }).where(and(eq(schema.users.id, id), eq(schema.users.role, "student")));
   revalidatePath("/t", "layout");
+  await flash();
 }
 
 /**
@@ -89,7 +92,7 @@ export async function updateStudent(id: number, f: FormData) {
 export async function bulkUpdateStudents(f: FormData) {
   await requireTeacher();
   const ids = f.getAll("ids").map((v) => parseInt(String(v), 10)).filter(Number.isFinite);
-  if (!ids.length) return;
+  if (!ids.length) { await fail((await getI18n()).t("اختر طالبًا واحدًا على الأقل")); return; }
   const mine = and(inArray(schema.users.id, ids), eq(schema.users.role, "student"));
   const [grp] = int(f, "group") ? await db.select().from(schema.groups).where(eq(schema.groups.id, int(f, "group"))) : [];
   const g = int(f, "grade");
@@ -102,6 +105,7 @@ export async function bulkUpdateStudents(f: FormData) {
   }
   if (f.get("clearGroup")) await db.update(schema.users).set({ groupId: null }).where(mine);
   revalidatePath("/t", "layout");
+  await flash();
 }
 
 /** Removes a student's profile photo (for example an unsuitable picture). */
@@ -114,6 +118,7 @@ export async function removeStudentAvatar(id: number) {
     await deleteFile(st.avatarKey).catch(() => {});
   }
   revalidatePath("/t", "layout");
+  await flashDeleted();
 }
 
 export async function deleteStudent(id: number) {
@@ -122,6 +127,7 @@ export async function deleteStudent(id: number) {
   if (st?.avatarKey) await deleteFile(st.avatarKey).catch(() => {});
   await db.delete(schema.users).where(and(eq(schema.users.id, id), eq(schema.users.role, "student")));
   revalidatePath("/t", "layout");
+  await flashDeleted();
   redirect("/t/students");
 }
 
@@ -145,6 +151,7 @@ export async function recordPayment(id: number, f: FormData) {
   const months = Math.min(Math.max(int(f, "months", 1), 1), 12);
   await recordPaymentFor(id, Math.max(int(f, "amount"), 0), months, str(f, "method") === "transfer" ? "transfer" : "cash", str(f, "note"));
   revalidatePath("/t", "layout");
+  await flash();
 }
 
 export async function suspendStudent(id: number, f: FormData) {
@@ -154,6 +161,7 @@ export async function suspendStudent(id: number, f: FormData) {
   await db.update(schema.users).set({ suspended: true, suspendReason: reason }).where(eq(schema.users.id, id));
   await log(id, "suspend", reason);
   revalidatePath("/t", "layout");
+  await flash();
 }
 
 export async function activateStudent(id: number) {
@@ -162,6 +170,7 @@ export async function activateStudent(id: number) {
   await db.update(schema.users).set({ suspended: false, suspendReason: null }).where(eq(schema.users.id, id));
   await log(id, "activate", t("إلغاء الإيقاف اليدوي"));
   revalidatePath("/t", "layout");
+  await flash();
 }
 
 export async function setExempt(id: number, exempt: boolean) {
@@ -170,19 +179,21 @@ export async function setExempt(id: number, exempt: boolean) {
   await db.update(schema.users).set({ exempt }).where(eq(schema.users.id, id));
   await log(id, exempt ? "exempt" : "unexempt", exempt ? t("إعفاء من الدفع") : t("إلغاء الإعفاء"));
   revalidatePath("/t", "layout");
+  await flash();
 }
 
 export async function extendStudent(id: number, f: FormData) {
   const { t } = await getI18n();
   await requireTeacher();
   const days = int(f, "days");
-  if (days <= 0) return;
+  if (days <= 0) { await fail(t("اكتب عدد الأيام")); return; }
   const [st] = await db.select().from(schema.users).where(eq(schema.users.id, id));
   const base = st.expiresAt && st.expiresAt >= today() ? st.expiresAt : today();
   const to = addDays(base, days);
   await db.update(schema.users).set({ expiresAt: to }).where(eq(schema.users.id, id));
   await log(id, "extend", t("تمديد يدوي {days} يوم حتى {to}", { days, to }));
   revalidatePath("/t", "layout");
+  await flash();
 }
 
 export async function resetPassword(id: number): Promise<CredState> {
@@ -196,6 +207,7 @@ export async function resetPassword(id: number): Promise<CredState> {
   await db.update(schema.passwordRequests).set({ handled: true }).where(eq(schema.passwordRequests.username, st.username));
   await log(id, "password_reset");
   revalidatePath("/t", "layout");
+  await flash();
   return { username: st.username, password, name: st.fullName, phone: st.parentPhone };
 }
 
@@ -236,6 +248,7 @@ export async function bulkResetPasswords(ids: number[], onlyNew: boolean): Promi
   }
   rows.sort((a, b) => want.indexOf(a.id) - want.indexOf(b.id)); // same order as the students list
   revalidatePath("/t", "layout");
+  await flash();
   return { rows, skipped };
 }
 
@@ -246,6 +259,7 @@ export async function endSessions(id: number) {
     .where(and(eq(schema.sessions.userId, id), isNull(schema.sessions.revokedAt)));
   await log(id, "sessions_ended", t("إنهاء كل الجلسات المفتوحة"));
   revalidatePath(`/t/students/${id}`);
+  await flash();
 }
 
 /** Removes a registered device so the student can sign in from a new one; also signs out that student everywhere. */
@@ -260,12 +274,14 @@ export async function removeDevice(studentId: number, deviceId: number) {
     .where(and(eq(schema.sessions.userId, studentId), isNull(schema.sessions.revokedAt)));
   await log(studentId, "device_removed", d.name || t("جهاز"));
   revalidatePath(`/t/students/${studentId}`);
+  await flash();
 }
 
 export async function dismissRequest(id: number) {
   await requireTeacher();
   await db.update(schema.passwordRequests).set({ handled: true }).where(eq(schema.passwordRequests.id, id));
   revalidatePath("/t");
+  await flash();
 }
 
 // ---------- Content ----------
@@ -273,9 +289,10 @@ export async function dismissRequest(id: number) {
 export async function createUnit(f: FormData) {
   const title = str(f, "title");
   const [, g] = await Promise.all([requireTeacher(), grade(f)]);
-  if (!title) return;
+  if (!title) { await fail((await getI18n()).t("اكتب العنوان")); return; }
   await db.insert(schema.units).values({ grade: g, title, position: int(f, "position"), visibleFrom: str(f, "visibleFrom") || null });
   revalidatePath("/t/content");
+  await flash();
 }
 
 export async function updateUnit(id: number, f: FormData) {
@@ -283,6 +300,7 @@ export async function updateUnit(id: number, f: FormData) {
   await db.update(schema.units).set({ title: str(f, "title"), position: int(f, "position"), visibleFrom: str(f, "visibleFrom") || null })
     .where(eq(schema.units.id, id));
   revalidatePath("/t/content");
+  await flash();
 }
 
 export async function deleteUnit(id: number) {
@@ -292,13 +310,15 @@ export async function deleteUnit(id: number) {
   for (const { k } of files) if (k) await deleteFile(k);
   await db.delete(schema.units).where(eq(schema.units.id, id));
   revalidatePath("/t/content");
+  await flashDeleted();
 }
 
 export async function createLesson(unitId: number, f: FormData) {
   await requireTeacher();
   const title = str(f, "title");
-  if (!title) return;
+  if (!title) { await fail((await getI18n()).t("اكتب العنوان")); return; }
   const [l] = await db.insert(schema.lessons).values({ unitId, title, position: int(f, "position") }).returning();
+  await flash();
   redirect(`/t/lessons/${l.id}`);
 }
 
@@ -316,6 +336,7 @@ export async function updateLesson(id: number, f: FormData) {
   revalidatePath("/t/content");
   // Back to the content list with a confirmation, ready for the next lesson.
   const [u] = await db.select({ grade: schema.units.grade }).from(schema.units).where(eq(schema.units.id, prev.unitId));
+  await flash();
   redirect(`/t/content?grade=${u?.grade ?? 1}&saved=${id}#unit-${prev.unitId}`);
 }
 
@@ -332,6 +353,7 @@ export async function deleteLesson(id: number) {
   const files = await db.select().from(schema.lessonFiles).where(eq(schema.lessonFiles.lessonId, id));
   for (const file of files) if (file.storageKey) await deleteFile(file.storageKey);
   await db.delete(schema.lessons).where(eq(schema.lessons.id, id));
+  await flashDeleted();
   redirect("/t/content");
 }
 
@@ -339,11 +361,12 @@ export async function addVideo(lessonId: number, _: MsgState, f: FormData): Prom
   const { t } = await getI18n();
   await requireTeacher();
   const vid = youtubeId(str(f, "url"));
-  if (!vid) return { error: t("الرابط غير صحيح. انسخ رابط الفيديو من YouTube كما هو.") };
+  if (!vid) return fail(t("الرابط غير صحيح. انسخ رابط الفيديو من YouTube كما هو."));
   const vtitle = str(f, "title") || t("فيديو الدرس");
   await db.insert(schema.lessonFiles).values({ lessonId, kind: "video", title: vtitle, url: vid, position: int(f, "position") });
   await notifyLesson(lessonId, "file", vtitle);
   revalidatePath(`/t/lessons/${lessonId}`);
+  await flash();
   return { ok: t("تمت إضافة الفيديو") };
 }
 
@@ -351,11 +374,12 @@ export async function addLink(lessonId: number, _: MsgState, f: FormData): Promi
   const { t } = await getI18n();
   await requireTeacher();
   const url = str(f, "url");
-  if (!/^https?:\/\//.test(url)) return { error: t("الرابط يجب أن يبدأ بـ https://") };
+  if (!/^https?:\/\//.test(url)) return fail(t("الرابط يجب أن يبدأ بـ https://"));
   const ltitle = str(f, "title") || t("رابط خارجي");
   await db.insert(schema.lessonFiles).values({ lessonId, kind: "link", title: ltitle, url, position: int(f, "position") });
   await notifyLesson(lessonId, "file", ltitle);
   revalidatePath(`/t/lessons/${lessonId}`);
+  await flash();
   return { ok: t("تمت إضافة الرابط") };
 }
 
@@ -365,19 +389,19 @@ export async function uploadPdf(lessonId: number, _: MsgState, f: FormData): Pro
   const { t } = await getI18n();
   await requireTeacher();
   const files = f.getAll("files").filter((x): x is File => x instanceof File && x.size > 0);
-  if (!files.length) return { error: t("اختر ملفًا") };
+  if (!files.length) return fail(t("اختر ملفًا"));
   const allowDownload = f.get("allowDownload") === "on";
   let added = 0;
   try {
     for (const file of files) {
       const name = file.name.toLowerCase();
       if (name.endsWith(".ppt") || name.endsWith(".pptx")) {
-        return { error: t("«{name}» ملف PowerPoint. احفظه أولًا كـ PDF من PowerPoint (ملف ← حفظ باسم ← PDF) ثم ارفعه.", { name: file.name }) };
+        return fail(t("«{name}» ملف PowerPoint. احفظه أولًا كـ PDF من PowerPoint (ملف ← حفظ باسم ← PDF) ثم ارفعه.", { name: file.name }));
       }
       const buf = await file.arrayBuffer();
       const head = new TextDecoder().decode(buf.slice(0, 5));
-      if (head !== "%PDF-") return { error: t("«{name}» ليس ملف PDF", { name: file.name }) };
-      if (file.size > MAX_PDF) return { error: t("«{name}» أكبر من 20 ميجابايت", { name: file.name }) };
+      if (head !== "%PDF-") return fail(t("«{name}» ليس ملف PDF", { name: file.name }));
+      if (file.size > MAX_PDF) return fail(t("«{name}» أكبر من 20 ميجابايت", { name: file.name }));
       const key = newKey("pdf");
       await putFile(key, buf, "application/pdf");
       await db.insert(schema.lessonFiles).values({
@@ -387,11 +411,12 @@ export async function uploadPdf(lessonId: number, _: MsgState, f: FormData): Pro
     }
   } catch (e) {
     console.error("uploadPdf", e);
-    return { error: t("تعذّر رفع الملف: {reason}", { reason: e instanceof Error ? e.message : String(e) }) };
+    return fail(t("تعذّر رفع الملف: {reason}", { reason: e instanceof Error ? e.message : String(e) }));
   } finally {
     if (added) revalidatePath(`/t/lessons/${lessonId}`);
   }
   if (added) await notifyLesson(lessonId, "file", added === 1 ? files[0].name.replace(/\.pdf$/i, "") : t("{n} ملفات", { n: added }));
+  await flash();
   return { ok: t("تم رفع {n} ملف", { n: added }) };
 }
 
@@ -402,13 +427,13 @@ export async function startPdfUpload(
 ): Promise<{ error?: string; direct?: boolean; items?: { name: string; key: string; url: string }[] }> {
   const { t } = await getI18n();
   await requireTeacher();
-  if (!files.length) return { error: t("اختر ملفًا") };
+  if (!files.length) return fail(t("اختر ملفًا"));
   for (const file of files) {
     const name = file.name.toLowerCase();
     if (name.endsWith(".ppt") || name.endsWith(".pptx")) {
-      return { error: t("«{name}» ملف PowerPoint. احفظه أولًا كـ PDF من PowerPoint (ملف ← حفظ باسم ← PDF) ثم ارفعه.", { name: file.name }) };
+      return fail(t("«{name}» ملف PowerPoint. احفظه أولًا كـ PDF من PowerPoint (ملف ← حفظ باسم ← PDF) ثم ارفعه.", { name: file.name }));
     }
-    if (file.size > MAX_PDF) return { error: t("«{name}» أكبر من 20 ميجابايت", { name: file.name }) };
+    if (file.size > MAX_PDF) return fail(t("«{name}» أكبر من 20 ميجابايت", { name: file.name }));
   }
   if (!usesDirectUpload()) return { direct: false };
   try {
@@ -420,7 +445,7 @@ export async function startPdfUpload(
     return { direct: true, items };
   } catch (e) {
     console.error("startPdfUpload", e);
-    return { error: t("تعذّر رفع الملف: {reason}", { reason: e instanceof Error ? e.message : String(e) }) };
+    return fail(t("تعذّر رفع الملف: {reason}", { reason: e instanceof Error ? e.message : String(e) }));
   }
 }
 
@@ -451,7 +476,8 @@ export async function finishPdfUpload(
     revalidatePath(`/t/lessons/${lessonId}`);
     await notifyLesson(lessonId, "file", added === 1 ? items[0].name.replace(/\.pdf$/i, "") : t("{n} ملفات", { n: added }));
   }
-  if (error) return { error };
+  if (error) return fail(error);
+  await flash();
   return { ok: t("تم رفع {n} ملف", { n: added }) };
 }
 
@@ -461,6 +487,7 @@ export async function updateFile(id: number, f: FormData) {
     .set({ title: str(f, "title"), position: int(f, "position"), allowDownload: f.get("allowDownload") === "on" })
     .where(eq(schema.lessonFiles.id, id)).returning();
   revalidatePath(`/t/lessons/${file.lessonId}`);
+  await flash();
 }
 
 export async function deleteLessonFile(id: number) {
@@ -468,39 +495,44 @@ export async function deleteLessonFile(id: number) {
   const [file] = await db.delete(schema.lessonFiles).where(eq(schema.lessonFiles.id, id)).returning();
   if (file?.storageKey) await deleteFile(file.storageKey);
   if (file) revalidatePath(`/t/lessons/${file.lessonId}`);
+  await flashDeleted();
 }
 
 // ---------- Announcements ----------
 
 export async function createAnnouncement(f: FormData) {
+  const { t } = await getI18n();
   await requireTeacher();
   const body = str(f, "body");
-  if (!body) return;
+  if (!body) { await fail(t("اكتب نص الإعلان")); return; }
   // A grade is required; the group is optional (empty = every group of that grade).
   const grade = int(f, "grade");
-  if (!(await gradeIds()).includes(grade)) return;
+  if (!(await gradeIds()).includes(grade)) { await fail(t("اختر الصف")); return; }
   let groupId: number | null = int(f, "group") || null;
   if (groupId) {
     const [g] = await db.select({ id: schema.groups.id }).from(schema.groups)
       .where(and(eq(schema.groups.id, groupId), eq(schema.groups.gradeId, grade)));
-    if (!g) return;
+    if (!g) { await fail(t("اختر الصف")); return; }
     groupId = g.id;
   }
   await db.insert(schema.announcements).values({ body, grade, groupId });
   await notifyStudents({ gradeId: grade, groupId }, "announcement", { text: body.length > 160 ? body.slice(0, 157) + "…" : body }, "/");
   revalidatePath("/t/announcements");
+  await flash();
 }
 
 export async function toggleAnnouncement(id: number, active: boolean) {
   await requireTeacher();
   await db.update(schema.announcements).set({ active }).where(eq(schema.announcements.id, id));
   revalidatePath("/t/announcements");
+  await flash();
 }
 
 export async function deleteAnnouncement(id: number) {
   await requireTeacher();
   await db.delete(schema.announcements).where(eq(schema.announcements.id, id));
   revalidatePath("/t/announcements");
+  await flashDeleted();
 }
 
 // ---------- Settings ----------
@@ -518,6 +550,7 @@ export async function saveSettings(_: MsgState, f: FormData): Promise<MsgState> 
     maxDevices: Math.min(Math.max(1, int(f, "maxDevices", 1)), 5),
   }).where(eq(schema.settings.id, 1));
   revalidatePath("/", "layout");
+  await flash();
   return { ok: t("تم حفظ الإعدادات") };
 }
 

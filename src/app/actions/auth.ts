@@ -1,4 +1,5 @@
 "use server";
+import { fail, flash, flashDeleted } from "@/lib/flash";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { and, eq, isNull, ne, sql } from "drizzle-orm";
@@ -198,14 +199,15 @@ export async function changeOwnPassword(_: FormState, form: FormData): Promise<F
   const oldPw = String(form.get("old") || "");
   const newPw = String(form.get("new") || "");
   const confirm = String(form.get("confirm") || "");
-  if (!(await verifyPassword(oldPw, cur.user.passwordHash))) return { error: t("كلمة المرور الحالية غير صحيحة") };
-  if (newPw.length < 6) return { error: t("كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل") };
-  if (newPw !== confirm) return { error: t("كلمتا المرور غير متطابقتين") };
+  if (!(await verifyPassword(oldPw, cur.user.passwordHash))) return fail(t("كلمة المرور الحالية غير صحيحة"));
+  if (newPw.length < 6) return fail(t("كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل"));
+  if (newPw !== confirm) return fail(t("كلمتا المرور غير متطابقتين"));
   await db.update(schema.users).set({ passwordHash: await hashPassword(newPw), mustChangePassword: false })
     .where(eq(schema.users.id, cur.user.id));
   // Sign out every other device
   await db.update(schema.sessions).set({ revokedAt: new Date() })
     .where(and(eq(schema.sessions.userId, cur.user.id), ne(schema.sessions.id, cur.sessionId), isNull(schema.sessions.revokedAt)));
+  await flash();
   return { ok: t("تم تغيير كلمة المرور") };
 }
 
@@ -218,16 +220,17 @@ export async function updateProfile(_: FormState, form: FormData): Promise<FormS
   if (!cur) redirect("/login");
   const email = String(form.get("email") || "").trim().toLowerCase();
   const phone = String(form.get("phone") || "").trim();
-  if (email && (email.length > 200 || !EMAIL_RE.test(email))) return { error: t("البريد الإلكتروني غير صحيح") };
-  if (phone && !/^\+?[0-9 ]{7,20}$/.test(phone)) return { error: t("رقم الهاتف غير صحيح") };
+  if (email && (email.length > 200 || !EMAIL_RE.test(email))) return fail(t("البريد الإلكتروني غير صحيح"));
+  if (phone && !/^\+?[0-9 ]{7,20}$/.test(phone)) return fail(t("رقم الهاتف غير صحيح"));
   const patch: Partial<schema.User> = { email: email || null, phone: phone || null };
   if (cur.user.role === "teacher") {
     const fullName = String(form.get("fullName") || "").trim();
-    if (!fullName || fullName.length > 100) return { error: t("اكتب الاسم") };
+    if (!fullName || fullName.length > 100) return fail(t("اكتب الاسم"));
     patch.fullName = fullName;
   }
   await db.update(schema.users).set(patch).where(eq(schema.users.id, cur.user.id));
   revalidatePath("/", "layout");
+  await flash();
   return { ok: t("تم حفظ بياناتك") };
 }
 
@@ -237,21 +240,22 @@ export async function setAvatar(form: FormData): Promise<FormState> {
   const cur = await getCurrent();
   if (!cur) redirect("/login");
   const file = form.get("photo");
-  if (!(file instanceof File) || !file.size) return { error: t("اختر صورة") };
-  if (file.size > AVATAR_MAX_BYTES) return { error: t("الصورة كبيرة جدًا") };
+  if (!(file instanceof File) || !file.size) return fail(t("اختر صورة"));
+  if (file.size > AVATAR_MAX_BYTES) return fail(t("الصورة كبيرة جدًا"));
   const data = await file.arrayBuffer();
   const type = imageType(new Uint8Array(data.slice(0, 16)));
-  if (!type) return { error: t("الملف ليس صورة صالحة") };
+  if (!type) return fail(t("الملف ليس صورة صالحة"));
   const key = `avatars/${cur.user.id}-${randomHex(8)}.${type.split("/")[1]}`;
   try {
     await putFile(key, data, type);
   } catch (e) {
     console.error("setAvatar", e);
-    return { error: t("تعذّر رفع الملف: {reason}", { reason: e instanceof Error ? e.message : String(e) }) };
+    return fail(t("تعذّر رفع الملف: {reason}", { reason: e instanceof Error ? e.message : String(e) }));
   }
   await db.update(schema.users).set({ avatarKey: key }).where(eq(schema.users.id, cur.user.id));
   if (cur.user.avatarKey) await deleteFile(cur.user.avatarKey).catch(() => {});
   revalidatePath("/", "layout");
+  await flash();
   return { ok: t("تم حفظ الصورة") };
 }
 
@@ -264,5 +268,6 @@ export async function removeAvatar(): Promise<FormState> {
     await deleteFile(cur.user.avatarKey).catch(() => {});
   }
   revalidatePath("/", "layout");
+  await flashDeleted();
   return { ok: t("تمت إزالة الصورة") };
 }
