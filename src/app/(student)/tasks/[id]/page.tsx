@@ -57,7 +57,7 @@ export default async function StudentTask({ params }: { params: Promise<{ id: st
   return (
     <>
       <div className="text-sm text-slate-500">
-        {quiz ? <Link href={`/lessons/${task.lessonId}`} className="underline">{t("العودة إلى الدرس")}</Link>
+        {task.lessonId ? <Link href={`/lessons/${task.lessonId}`} className="underline">{t("العودة إلى الدرس")}</Link>
           : <Link href="/tasks" className="underline">{t("المهام")}</Link>}
       </div>
       <h1 className="h1">{task.title}</h1>

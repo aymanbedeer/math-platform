@@ -19,7 +19,7 @@ export default async function StudentLayout({ children }: { children: React.Reac
     if (!canViewPaid) return 0;
     const tasks = await tasksForStudent(user);
     const subs = await submissionsByStudent(user.id, tasks.map((x) => x.id));
-    return tasks.filter((x) => x.lessonId == null && ["open", "late_open"].includes(taskState(x, subs.get(x.id)))).length;
+    return tasks.filter((x) => !x.isQuiz && ["open", "late_open"].includes(taskState(x, subs.get(x.id)))).length;
   };
   const [due, unread] = await Promise.all([dueCount(), unreadCount(user.id)]);
   return (

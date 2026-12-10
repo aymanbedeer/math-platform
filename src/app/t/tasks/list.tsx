@@ -16,8 +16,8 @@ export async function TaskList({ grade }: { grade: number }) {
   }).from(schema.tasks).where(eq(schema.tasks.gradeId, grade)).orderBy(desc(schema.tasks.dueAt))]);
   const now = new Date();
   // Lesson quizzes and unit exams come after the ordinary tasks, in lesson order, with the same card.
-  const plain = rows.filter((r) => r.task.lessonId == null);
-  const quizzes = rows.filter((r) => r.task.lessonId != null).sort((a, b) => a.task.id - b.task.id);
+  const plain = rows.filter((r) => !r.task.isQuiz);
+  const quizzes = rows.filter((r) => r.task.isQuiz).sort((a, b) => a.task.id - b.task.id);
 
   return (
     <>

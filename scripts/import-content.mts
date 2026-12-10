@@ -13,7 +13,7 @@ import { newKey, putFile } from "../src/lib/storage";
 
 type Pack = {
   id: string;
-  grades: { gradeName: string; units: { title: string; lessons: { title: string; description: string; videos?: { title: string; youtubeId: string }[]; files: { title: string; file: string }[]; quiz?: string }[] }[] }[];
+  grades: { gradeName: string; units: { title: string; exam?: string; lessons: { title: string; description: string; videos?: { title: string; youtubeId: string }[]; files: { title: string; file: string }[]; quiz?: string }[] }[] }[];
 };
 
 /** A lesson quiz file: multiple-choice questions, `answer` is the index of the correct option. */
@@ -66,11 +66,27 @@ try {
       }
     }
   }
-  // Lesson quizzes: a second pass, so a quiz is added even when its lesson came from an earlier deploy.
-  // A lesson that already has a quiz is left alone (the teacher may have edited it).
+  // Lesson quizzes and unit exams: a second pass, so a quiz is added even when its lesson came
+  // from an earlier deploy. One that is already there is left alone (the teacher may have edited it).
+  // A unit exam is a task only (no lesson), recognised by its grade and title.
   for (const dir of dirs) {
     const pack: Pack = JSON.parse(fs.readFileSync(path.join(root, dir, "pack.json"), "utf8"));
     let added = 0;
+    const addQuiz = async (gradeId: number, lessonId: number | null, title: string, file: string) => {
+      const quiz: Quiz = JSON.parse(fs.readFileSync(path.join(root, dir, file), "utf8"));
+      await db.transaction(async (tx) => {
+        const [task] = await tx.insert(schema.tasks).values({
+          gradeId, lessonId, isQuiz: true, title: quiz.title ?? title,
+          instructions: quiz.instructions ?? "اختر الإجابة الصحيحة لكل سؤال. تظهر لك الإجابات الصحيحة بعد التسليم مباشرة.",
+          dueAt: QUIZ_DUE, allowLate: false, published: true, showAnswers: true,
+        }).returning();
+        await tx.insert(schema.taskQuestions).values(quiz.questions.map((q, i) => ({
+          taskId: task.id, position: i + 1, kind: "single" as const, prompt: mathText(q.q),
+          options: q.options.map(mathOption), correct: [q.answer], points: 1,
+        })));
+      });
+      added++;
+    };
     for (const g of pack.grades) {
       const grade = grades.find((x) => x.name.trim() === g.gradeName);
       if (!grade) continue;
@@ -82,24 +98,17 @@ try {
             .where(and(eq(schema.units.grade, grade.id), eq(schema.units.title, u.title), eq(schema.lessons.title, l.title)));
           if (!lesson) continue;
           const [has] = await db.select({ id: schema.tasks.id }).from(schema.tasks).where(eq(schema.tasks.lessonId, lesson.id));
-          if (has) continue;
-          const quiz: Quiz = JSON.parse(fs.readFileSync(path.join(root, dir, l.quiz), "utf8"));
-          await db.transaction(async (tx) => {
-            const [task] = await tx.insert(schema.tasks).values({
-              gradeId: grade.id, lessonId: lesson.id, title: quiz.title ?? (l.files.length ? `اختبار قصير: ${l.title}` : `الاختبار الشامل: ${u.title}`),
-              instructions: quiz.instructions ?? "اختر الإجابة الصحيحة لكل سؤال. تظهر لك الإجابات الصحيحة بعد التسليم مباشرة.",
-              dueAt: QUIZ_DUE, allowLate: false, published: true, showAnswers: true,
-            }).returning();
-            await tx.insert(schema.taskQuestions).values(quiz.questions.map((q, i) => ({
-              taskId: task.id, position: i + 1, kind: "single" as const, prompt: mathText(q.q),
-              options: q.options.map(mathOption), correct: [q.answer], points: 1,
-            })));
-          });
-          added++;
+          if (!has) await addQuiz(grade.id, lesson.id, `اختبار قصير: ${l.title}`, l.quiz);
+        }
+        if (u.exam) {
+          const title = `الاختبار الشامل: ${u.title}`;
+          const [has] = await db.select({ id: schema.tasks.id }).from(schema.tasks)
+            .where(and(eq(schema.tasks.gradeId, grade.id), eq(schema.tasks.title, title)));
+          if (!has) await addQuiz(grade.id, null, title, u.exam);
         }
       }
     }
-    if (added) console.log(`[content] ${pack.id}: added ${added} lesson quizzes`);
+    if (added) console.log(`[content] ${pack.id}: added ${added} lesson quizzes and unit exams`);
   }
 } catch (e) {
   console.error("[content] import failed (build continues):", e);

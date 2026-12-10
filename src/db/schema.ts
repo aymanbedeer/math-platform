@@ -198,6 +198,8 @@ export const tasks = pgTable("tasks", {
   groupId: integer("group_id").references(() => groups.id, { onDelete: "set null" }), // null = whole grade
   // Set for a lesson's short quiz: shown at the end of the lesson, answers revealed right after submitting.
   lessonId: integer("lesson_id").references(() => lessons.id, { onDelete: "cascade" }),
+  // Lesson quiz or unit exam: answers shown right after submitting, not counted as a due task.
+  isQuiz: boolean("is_quiz").notNull().default(false),
   title: text("title").notNull(),
   instructions: text("instructions"),
   dueAt: timestamp("due_at", { withTimezone: true }).notNull(),

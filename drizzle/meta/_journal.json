@@ -120,6 +120,13 @@
       "when": 1796796620759,
       "tag": "0016_lesson_quiz",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796891229713,
+      "tag": "0017_unit_exam_task",
+      "breakpoints": true
     }
   ]
 }

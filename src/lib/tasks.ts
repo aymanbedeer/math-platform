@@ -44,7 +44,7 @@ export async function tasksForStudent(st: schema.User) {
 }
 
 /** A lesson quiz is practice: no deadline shown, and the correct answers appear right after submitting. */
-export const isLessonQuiz = (task: schema.Task) => task.lessonId != null;
+export const isLessonQuiz = (task: schema.Task) => task.isQuiz;
 
 export async function questionsOf(taskId: number) {
   return db.select().from(schema.taskQuestions).where(eq(schema.taskQuestions.taskId, taskId))
