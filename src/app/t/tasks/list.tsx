@@ -15,7 +15,7 @@ export async function TaskList({ grade }: { grade: number }) {
     students: sql<number>`(select count(*) from users u where u.role = 'student' and u.grade = "tasks"."grade_id" and ("tasks"."group_id" is null or u.group_id = "tasks"."group_id"))`,
   }).from(schema.tasks).where(eq(schema.tasks.gradeId, grade)).orderBy(desc(schema.tasks.dueAt))]);
   const now = new Date();
-  // Lesson quizzes come after the ordinary tasks, in lesson order.
+  // Lesson quizzes and unit exams come after the ordinary tasks, in lesson order, with the same card.
   const plain = rows.filter((r) => r.task.lessonId == null);
   const quizzes = rows.filter((r) => r.task.lessonId != null).sort((a, b) => a.task.id - b.task.id);
 
@@ -26,20 +26,18 @@ export async function TaskList({ grade }: { grade: number }) {
         <Link href="/t/tasks/new" className="btn-primary">{t("+ مهمة جديدة")}</Link>
       </div>
       <div className="space-y-3">
-        {[...plain, ...quizzes].map(({ task, questions, submitted, toMark, students }, i, list) => (<div key={task.id} className="space-y-3">
-          {task.lessonId != null && list[i - 1]?.task.lessonId == null && <h2 className="pt-2 font-bold">{t("اختبارات الدروس")} <span className="muted">({quizzes.length})</span></h2>}
+        {[...plain, ...quizzes].map(({ task, questions, submitted, toMark, students }) => (<div key={task.id}>
           <Link href={`/t/tasks/${task.id}`} className="card block space-y-1 hover:border-blue-300">
             <div className="flex flex-wrap items-center gap-2">
               <span className="flex-1 font-bold text-blue-900">{task.title}</span>
-              {task.lessonId != null && <span className="badge bg-blue-100 text-blue-800">{t("اختبار الدرس")}</span>}
               {!task.published && <span className="badge bg-slate-200 text-slate-700">{t("مسودة")}</span>}
-              {task.published && task.lessonId == null && task.dueAt > now && <span className="badge bg-emerald-100 text-emerald-800">{t("مفتوحة")}</span>}
+              {task.published && task.dueAt > now && <span className="badge bg-emerald-100 text-emerald-800">{t("مفتوحة")}</span>}
               {task.published && task.dueAt <= now && <span className="badge bg-slate-100 text-slate-600">{t("انتهى الموعد")}</span>}
               {Number(toMark) > 0 && <span className="badge bg-amber-100 text-amber-800">{t("{n} تحتاج تصحيح", { n: Number(toMark) })}</span>}
             </div>
             <div className="muted text-sm">
               {t(gradeLabel[task.gradeId] ?? "—")}{task.groupId && groups.get(task.groupId) ? ` · ${t("مجموعة")} ${groups.get(task.groupId)!.name}` : ""}
-              {task.lessonId == null && <>{" · "}{t("التسليم:")} {dateTime(task.dueAt)}</>} · {t("{n} سؤال", { n: Number(questions) })} · {t("سلّم {a} من {b}", { a: Number(submitted), b: Number(students) })}
+              {" · "}{t("التسليم:")} {dateTime(task.dueAt)} · {t("{n} سؤال", { n: Number(questions) })} · {t("سلّم {a} من {b}", { a: Number(submitted), b: Number(students) })}
             </div>
           </Link>
         </div>))}
