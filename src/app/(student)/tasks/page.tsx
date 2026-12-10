@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireStudent } from "@/lib/auth";
-import { isLessonQuiz, submissionsByStudent, taskState, tasksForStudent, type TaskState } from "@/lib/tasks";
+import { submissionsByStudent, taskState, tasksForStudent, type TaskState } from "@/lib/tasks";
 import { getI18n } from "@/i18n/server";
 import { redirect } from "next/navigation";
 
@@ -11,8 +11,8 @@ export default async function StudentTasks() {
   const tasks = await tasksForStudent(user);
   const subs = await submissionsByStudent(user.id, tasks.map((x) => x.id));
   const all = tasks.map((task) => ({ task, sub: subs.get(task.id), state: taskState(task, subs.get(task.id)) }));
-  const rows = all.filter((r) => !isLessonQuiz(r.task));
-  const quizzes = all.filter((r) => isLessonQuiz(r.task));
+  // Lesson quizzes and unit exams are listed like any other task.
+  const rows = all;
   const groups: { title: string; states: TaskState[] }[] = [
     { title: t("مطلوب منك"), states: ["open", "late_open"] },
     { title: t("سلّمتها"), states: ["submitted", "graded"] },
@@ -51,19 +51,6 @@ export default async function StudentTasks() {
           </section>
         );
       })}
-      {quizzes.length > 0 && (
-        <section className="space-y-2">
-          <h2 className="font-bold">{t("اختبارات الدروس")} <span className="muted">({quizzes.length})</span></h2>
-          {quizzes.map(({ task, sub }) => (
-            <Link key={task.id} href={`/tasks/${task.id}`} className="card flex flex-wrap items-center gap-2 hover:border-blue-300">
-              <div className="min-w-0 flex-1 font-semibold text-blue-900">📝 {task.title}</div>
-              {!sub && <span className="badge bg-emerald-100 text-emerald-800">{t("لم تحلّه بعد")}</span>}
-              {sub && !sub.graded && <span className="badge bg-amber-100 text-amber-800">{t("بانتظار التصحيح")}</span>}
-              {sub?.graded && <span className="badge bg-blue-100 text-blue-800">{t("الدرجة")} {sub.score}</span>}
-            </Link>
-          ))}
-        </section>
-      )}
     </>
   );
 }

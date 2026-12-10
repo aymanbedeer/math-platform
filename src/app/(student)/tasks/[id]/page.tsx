@@ -62,7 +62,7 @@ export default async function StudentTask({ params }: { params: Promise<{ id: st
       </div>
       <h1 className="h1">{task.title}</h1>
       <div className="flex flex-wrap gap-2 text-sm">
-        {!quiz && <span className="badge bg-slate-100 text-slate-700">{t("التسليم:")} {dateTime(task.dueAt)}</span>}
+        <span className="badge bg-slate-100 text-slate-700">{t("التسليم:")} {dateTime(task.dueAt)}</span>
         <span className="badge bg-slate-100 text-slate-700">{t("{n} سؤال · {p} درجة", { n: qs.length, p: total })}</span>
         {state === "late_open" && <span className="badge bg-orange-100 text-orange-800">{t("انتهى الموعد، والتسليم الآن يُسجَّل متأخرًا")}</span>}
       </div>
