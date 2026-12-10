@@ -9,6 +9,7 @@ import { getI18n } from "@/i18n/server";
 import { bulkUpdateStudents } from "@/app/actions/teacher";
 import BulkBar from "./bulk";
 import SortableStudents from "./sortable";
+import AddStudentsMenu from "./add-menu";
 
 const statusRank: Record<string, number> = { active: 0, grace: 1, locked: 2 };
 
@@ -30,8 +31,7 @@ export default async function Students({ searchParams }: { searchParams: Promise
     <>
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="h1 flex-1">{t("الطلاب")} <span className="muted">({rows.length})</span></h1>
-        <Link href="/t/students/import" className="btn-light">{t("استيراد من ملف Excel")}</Link>
-        <Link href="/t/students/new" className="btn-primary">{t("+ إضافة طالب")}</Link>
+        <AddStudentsMenu label={t("+ إضافة طالب / طلاب")} manual={t("إضافة طالب يدويًا")} manualHint={t("إدخال بيانات طالب واحد")} excel={t("استيراد من ملف Excel")} excelHint={t("إضافة عدة طلاب دفعة واحدة")} />
       </div>
       <form className="card flex flex-wrap gap-2">
         <input name="q" defaultValue={q} placeholder={t("بحث بالاسم أو اسم المستخدم أو الرقم")} className="input min-w-52 flex-1" />
