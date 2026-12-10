@@ -5,6 +5,7 @@ import { SubmitButton } from "@/components/client";
 import { createAnnouncement, deleteAnnouncement, toggleAnnouncement } from "@/app/actions/teacher";
 import { getI18n } from "@/i18n/server";
 import { AnnouncementTarget } from "./target";
+import { VoiceTextarea } from "@/components/voice-textarea";
 
 export default async function Announcements() {
   const { t, dateTime } = await getI18n();
@@ -16,7 +17,7 @@ export default async function Announcements() {
     <>
       <h1 className="h1">{t("الإعلانات")}</h1>
       <form action={createAnnouncement} className="card space-y-3">
-        <textarea name="body" rows={3} className="input" placeholder={t("مثال: حصة مراجعة يوم الخميس الساعة 7 مساءً")} required />
+        <VoiceTextarea name="body" rows={3} placeholder={t("مثال: حصة مراجعة يوم الخميس الساعة 7 مساءً")} required />
         <AnnouncementTarget grades={grades} groups={groupList} />
         <SubmitButton>{t("نشر الإعلان")}</SubmitButton>
       </form>
