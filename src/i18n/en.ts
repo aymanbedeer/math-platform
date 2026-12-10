@@ -115,6 +115,10 @@ export const EN: Record<string, string> = {
 
   // Students list
   "+ إضافة طالب": "+ Add student",
+  "+ إضافة طالب / طلاب": "+ Add student / students",
+  "إضافة طالب يدويًا": "Add a student manually",
+  "إدخال بيانات طالب واحد": "Enter one student's details",
+  "إضافة عدة طلاب دفعة واحدة": "Add many students at once",
   "بحث بالاسم أو اسم المستخدم أو الرقم": "Search by name, username or phone",
   "كل الصفوف": "All grades",
   "كل الحالات": "All statuses",
