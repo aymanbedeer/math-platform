@@ -9,6 +9,7 @@ import { gradeMap } from "@/lib/grades";
 import { Notice, StatusBadge, whatsappLink } from "@/components/ui";
 import { getI18n } from "@/i18n/server";
 import { submissionsByStudent, taskState, tasksForStudent } from "@/lib/tasks";
+import { lessonTitleClass } from "@/lib/lesson-style";
 
 export default async function Home() {
   const { t, date } = await getI18n();
@@ -103,7 +104,7 @@ export default async function Home() {
         {latest.map((l) => (
           <Link key={l.id} href={`/lessons/${l.id}`} className="card flex items-center gap-3 hover:border-blue-300">
             <div className="flex-1">
-              <div className="font-semibold">{l.title}</div>
+              <div className={`font-semibold ${lessonTitleClass(l.title)}`}>{l.title}</div>
               <div className="text-xs text-slate-500">{unitTitle.get(l.unitId)}</div>
             </div>
             {done.has(l.id) && <span className="badge bg-emerald-100 text-emerald-800">{t("✓ أنهيته")}</span>}
@@ -137,7 +138,7 @@ async function Locked({ name, whatsapp, teacher, lessons }: {
         <section className="space-y-2">
           <h2 className="font-bold">{t("دروس مجانية متاحة لك")}</h2>
           {lessons.map((l) => (
-            <Link key={l.id} href={`/lessons/${l.id}`} className="card block font-semibold hover:border-blue-300">{l.title}</Link>
+            <Link key={l.id} href={`/lessons/${l.id}`} className={`card block font-semibold hover:border-blue-300 ${lessonTitleClass(l.title)}`}>{l.title}</Link>
           ))}
         </section>
       )}

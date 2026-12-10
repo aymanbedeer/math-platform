@@ -8,6 +8,7 @@ import { Notice } from "@/components/ui";
 import { createLesson, createUnit, deleteUnit, updateUnit } from "@/app/actions/teacher";
 import { getI18n } from "@/i18n/server";
 import { TaskList } from "@/app/t/tasks/list";
+import { lessonTitleClass } from "@/lib/lesson-style";
 
 
 export default async function Content({ searchParams }: { searchParams: Promise<{ grade?: string; saved?: string; tab?: string }> }) {
@@ -67,7 +68,7 @@ export default async function Content({ searchParams }: { searchParams: Promise<
                 <li key={l.id}>
                   <Link href={`/t/lessons/${l.id}`} className="flex items-center gap-2 px-3 py-2 hover:bg-slate-50">
                     <span className="text-slate-400">{l.position}.</span>
-                    <span className="flex-1 font-medium">{l.title}</span>
+                    <span className={`flex-1 font-medium ${lessonTitleClass(l.title)}`}>{l.title}</span>
                     <span className={`badge ${lessonStatus[l.status][1]}`}>{t(lessonStatus[l.status][0])}</span>
                   </Link>
                 </li>

@@ -3,6 +3,7 @@ import { requireStudent } from "@/lib/auth";
 import { studentCatalog } from "@/lib/content";
 import { gradeMap } from "@/lib/grades";
 import { getI18n } from "@/i18n/server";
+import { lessonTitleClass } from "@/lib/lesson-style";
 
 export default async function LessonsPage() {
   const { t } = await getI18n();
@@ -29,7 +30,7 @@ export default async function LessonsPage() {
                     <span className={`flex h-6 w-6 items-center justify-center rounded-full border text-xs ${done.has(l.id) ? "border-emerald-500 bg-emerald-500 text-white" : "border-slate-300"}`}>
                       {done.has(l.id) ? "✓" : ""}
                     </span>
-                    <span className="flex-1">{l.title}</span>
+                    <span className={`flex-1 ${lessonTitleClass(l.title)}`}>{l.title}</span>
                     {l.status === "free" && <span className="badge bg-violet-100 text-violet-800">{t("مجاني")}</span>}
                   </Link>
                 </li>
