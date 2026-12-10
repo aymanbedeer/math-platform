@@ -1,4 +1,5 @@
 "use server";
+import { fail, flash, flashDeleted } from "@/lib/flash";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { and, eq } from "drizzle-orm";
@@ -59,14 +60,14 @@ export async function saveTask(taskId: number | null, _: TaskMsg, f: FormData): 
   const { t } = await getI18n();
   await requireTeacher();
   let raw: unknown;
-  try { raw = JSON.parse(String(f.get("data") ?? "")); } catch { return { error: t("تعذّر حفظ المهمة") }; }
+  try { raw = JSON.parse(String(f.get("data") ?? "")); } catch { return fail(t("تعذّر حفظ المهمة")); }
   const r = clean(raw);
-  if ("error" in r) return { error: t(r.error, r.n ? { n: r.n } : undefined) };
+  if ("error" in r) return fail(t(r.error, r.n ? { n: r.n } : undefined));
   const d = r.task;
   const mode = f.get("mode");
   if (mode) d.published = mode === "publish";
   const [grade] = await db.select().from(schema.grades).where(eq(schema.grades.id, d.gradeId));
-  if (!grade) return { error: t("اختر الصف") };
+  if (!grade) return fail(t("اختر الصف"));
   if (d.groupId) {
     const [g] = await db.select().from(schema.groups).where(and(eq(schema.groups.id, d.groupId), eq(schema.groups.gradeId, d.gradeId)));
     if (!g) d.groupId = null;
@@ -97,6 +98,7 @@ export async function saveTask(taskId: number | null, _: TaskMsg, f: FormData): 
   revalidatePath("/t/tasks");
   revalidatePath("/t/content");
   revalidatePath("/tasks");
+  await flash();
   redirect(`/t/tasks/${id}`);
 }
 
@@ -145,6 +147,7 @@ export async function setTaskPublished(id: number, published: boolean) {
   if (published && prev && !prev.p) await announceTask(id);
   revalidatePath("/t/tasks", "layout");
   revalidatePath("/tasks", "layout");
+  await flash();
 }
 
 export async function deleteTask(id: number) {
@@ -152,6 +155,7 @@ export async function deleteTask(id: number) {
   await db.delete(schema.tasks).where(eq(schema.tasks.id, id));
   revalidatePath("/t/tasks");
   revalidatePath("/t/content");
+  await flashDeleted();
   redirect("/t/content?tab=tasks");
 }
 
@@ -180,19 +184,20 @@ export async function gradeSubmission(submissionId: number, f: FormData) {
   }
   revalidatePath(`/t/tasks/${sub.taskId}`, "layout");
   revalidatePath("/tasks", "layout");
+  await flash();
 }
 
 /** A student hands in a task once. Files are stored first, then everything is saved together. */
 export async function submitTask(taskId: number, _: TaskMsg, f: FormData): Promise<TaskMsg> {
   const { t } = await getI18n();
   const { user, canViewPaid } = await requireStudent();
-  if (!canViewPaid) return { error: t("اشتراكك متوقف. تواصل مع الأستاذ.") };
+  if (!canViewPaid) return fail(t("اشتراكك متوقف. تواصل مع الأستاذ."));
   const task = (await tasksForStudent(user)).find((x) => x.id === taskId);
-  if (!task) return { error: t("هذه المهمة غير متاحة") };
+  if (!task) return fail(t("هذه المهمة غير متاحة"));
   const [existing] = await db.select().from(schema.taskSubmissions)
     .where(and(eq(schema.taskSubmissions.taskId, taskId), eq(schema.taskSubmissions.studentId, user.id)));
   const state = taskState(task, existing);
-  if (state !== "open" && state !== "late_open") return { error: t("انتهى موعد التسليم") };
+  if (state !== "open" && state !== "late_open") return fail(t("انتهى موعد التسليم"));
 
   const questions = await questionsOf(taskId);
   const files = new Map<number, File[]>();
@@ -201,12 +206,12 @@ export async function submitTask(taskId: number, _: TaskMsg, f: FormData): Promi
     const list = f.getAll(`f_${q.id}`).filter((x): x is File => x instanceof File && x.size > 0).slice(0, 10);
     for (const file of list) {
       const ext = (file.name.split(".").pop() || "").toLowerCase();
-      if (!ANSWER_EXT.includes(ext)) return { error: t("نوع الملف «{name}» غير مسموح", { name: file.name }) };
+      if (!ANSWER_EXT.includes(ext)) return fail(t("نوع الملف «{name}» غير مسموح", { name: file.name }));
       total += file.size;
     }
     files.set(q.id, list);
   }
-  if (total > MAX_SUBMISSION_BYTES) return { error: t("حجم الملفات أكبر من 5 ميجابايت. صغّر الصور أو قسّم الملفات.") };
+  if (total > MAX_SUBMISSION_BYTES) return fail(t("حجم الملفات أكبر من 5 ميجابايت. صغّر الصور أو قسّم الملفات."));
 
   const stored = new Map<number, { key: string; name: string; mime: string; size: number }[]>();
   for (const [qid, list] of files) {
@@ -218,7 +223,7 @@ export async function submitTask(taskId: number, _: TaskMsg, f: FormData): Promi
         await putFile(key, await file.arrayBuffer(), file.type || "application/octet-stream");
       } catch (e) {
         console.error("submitTask upload", e);
-        return { error: t("تعذّر رفع الملف: {reason}", { reason: `${file.name} (${e instanceof Error ? e.message : String(e)})` }) };
+        return fail(t("تعذّر رفع الملف: {reason}", { reason: `${file.name} (${e instanceof Error ? e.message : String(e)})` }));
       }
       out.push({ key, name: file.name.slice(0, 200), mime: file.type || "application/octet-stream", size: file.size });
     }
@@ -254,5 +259,6 @@ export async function submitTask(taskId: number, _: TaskMsg, f: FormData): Promi
   await notifyTeachers("submitted", { name: user.fullName, title: task.title }, `/t/tasks/${taskId}/s/${subId}`);
   revalidatePath("/tasks", "layout");
   revalidatePath("/t", "layout");
+  await flash();
   redirect(`/tasks/${taskId}`);
 }

@@ -1,4 +1,5 @@
 "use client";
+import { toast } from "@/components/toaster";
 import { useActionState, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { addLink, addVideo, finishPdfUpload, startPdfUpload, uploadPdf, type MsgState } from "@/app/actions/teacher";
@@ -87,7 +88,9 @@ export function PdfDrop({ lessonId, position }: { lessonId: number; position: nu
         router.refresh();
       }
     } catch (err) {
-      setS({ error: t("تعذّر رفع الملف: {reason}", { reason: err instanceof Error ? err.message : String(err) }) });
+      const error = t("تعذّر رفع الملف: {reason}", { reason: err instanceof Error ? err.message : String(err) });
+      setS({ error });
+      toast("error", error);
     } finally {
       setBusy(false);
     }

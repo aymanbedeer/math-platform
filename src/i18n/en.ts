@@ -689,4 +689,12 @@ export const EN: Record<string, string> = {
   "تم تخطي {n} طالب لأنهم سجّلوا الدخول من قبل.": "{n} students were skipped because they have signed in before.",
   "هل نزّلت بيانات الدخول أو أرسلتها؟ لن تظهر كلمات المرور مرة أخرى.": "Have you downloaded or sent the login details? The passwords won't be shown again.",
   "بيانات دخول جماعية": "Bulk login details",
+  // Global "saved" message box
+  "تم حفظ البيانات": "Data saved",
+  "تعذّر حفظ البيانات": "Couldn't save the data",
+  "تم الحذف": "Deleted",
+  "اكتب العنوان": "Enter a title",
+  "اكتب عدد الأيام": "Enter the number of days",
+  "اختر طالبًا واحدًا على الأقل": "Select at least one student",
+  "اكتب نص الإعلان": "Write the announcement text",
 };
