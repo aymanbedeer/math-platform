@@ -1,0 +1,21 @@
+name: Keep database awake
+
+# Supabase pauses free projects after about 7 days without activity.
+# This visits the site's health check every day so that never happens.
+on:
+  schedule:
+    - cron: "17 3 * * *" # every day, 07:17 Dubai time
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping health check (runs one database query)
+        run: |
+          for i in 1 2 3; do
+            if curl -fsS --max-time 60 https://albasyouni-math.netlify.app/api/health; then exit 0; fi
+            sleep 30
+          done
+          echo "::error::Health check failed: the database may be paused. Open Supabase and restore the project."
+          exit 1
