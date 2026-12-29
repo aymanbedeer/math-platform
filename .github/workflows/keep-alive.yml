@@ -1,10 +1,10 @@
 name: Keep database awake
 
 # Supabase pauses free projects after about 7 days without activity.
-# This visits the site's health check every day so that never happens.
+# This visits the site's health check 6 times a day so that never happens.
 on:
   schedule:
-    - cron: "17 3 * * *" # every day, 07:17 Dubai time
+    - cron: "17 */4 * * *" # every 4 hours (6 times a day)
   workflow_dispatch:
 
 jobs:
