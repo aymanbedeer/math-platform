@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * Keep-alive check: runs one tiny query so the free Supabase database counts as
- * active and is not paused after a week without visitors. Called daily by
+ * active and is not paused after a week without visitors. Called every 4 hours by
  * .github/workflows/keep-alive.yml. Returns no data.
  */
 export async function GET() {
